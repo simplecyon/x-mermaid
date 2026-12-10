@@ -1,0 +1,26 @@
+{
+  "name": "x-mermaid",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Composable visual themes, breakout viewport, flowing edge motion, element focus, and inline label editing for Mermaid diagrams.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simplecyon/x-mermaid.git"
+  },
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "@types/node": "^22.13.10",
+    "esbuild": "^0.25.1",
+    "obsidian": "^1.8.7",
+    "typescript": "^5.8.2"
+  }
+}

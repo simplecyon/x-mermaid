@@ -1,0 +1,10 @@
+{
+  "id": "x-mermaid",
+  "name": "x-mermaid",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Composable visual themes, breakout viewport, flowing edge motion, element focus, and inline label editing for Mermaid diagrams.",
+  "author": "Cyon",
+  "authorUrl": "https://github.com/simplecyon",
+  "isDesktopOnly": false
+}

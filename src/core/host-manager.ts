@@ -1,0 +1,564 @@
+import { ViewPlugin, type EditorView, type ViewUpdate } from "@codemirror/view";
+import type { Extension } from "@codemirror/state";
+import type { MarkdownPostProcessorContext, Plugin } from "obsidian";
+import type { ColorMode, ResolvedStyle } from "../styles/types.ts";
+import { DiagramPipeline, type ManagedDiagramContext } from "./pipeline.ts";
+import { createLivePreviewLocator, createReadingViewLocator } from "./source-locator.ts";
+import {
+  buildDiagramPersistenceKey,
+  DiagramStateStore,
+  type PersistedDiagramState
+} from "./state-store.ts";
+import type {
+  DiagramType,
+  InlineEditRequest,
+  InteractionMode,
+  MotionMode,
+  RendererAdapter,
+  SourceLocator,
+  SvgMetrics,
+  ToolbarSlotItem,
+  XMermaidSettings
+} from "./types.ts";
+
+function getActiveColorMode(): ColorMode {
+  return document.body.classList.contains("theme-dark") ? "dark" : "light";
+}
+
+interface MountedRecord {
+  ctx: ManagedDiagramContext;
+  originalParent: HTMLElement;
+  originalNextSibling: ChildNode | null;
+  cleanups: Array<() => void>;
+}
+
+export type GlobalSettingChangeHandler = <K extends keyof XMermaidSettings>(
+  key: K,
+  value: XMermaidSettings[K],
+  options?: { refresh?: boolean }
+) => void;
+
+export class HostManager {
+  private readonly plugin: Plugin;
+  private readonly adapter: RendererAdapter;
+  private readonly pipeline: DiagramPipeline;
+  private readonly getSettings: () => XMermaidSettings;
+  private readonly onGlobalSettingChange?: GlobalSettingChangeHandler;
+
+  private readonly mounted = new Map<HTMLElement, MountedRecord>();
+  private readonly mounting = new Set<HTMLElement>();
+  private readonly pendingObservers = new Map<HTMLElement, MutationObserver>();
+  private readonly stateStore = new DiagramStateStore(300);
+  private themeObserver: MutationObserver | null = null;
+  private lastColorMode: ColorMode = getActiveColorMode();
+  private nextId = 1;
+
+  constructor(
+    plugin: Plugin,
+    adapter: RendererAdapter,
+    pipeline: DiagramPipeline,
+    getSettings: () => XMermaidSettings,
+    onGlobalSettingChange?: GlobalSettingChangeHandler
+  ) {
+    this.plugin = plugin;
+    this.adapter = adapter;
+    this.pipeline = pipeline;
+    this.getSettings = getSettings;
+    this.onGlobalSettingChange = onGlobalSettingChange;
+  }
+
+  register(): void {
+    this.plugin.registerMarkdownPostProcessor((el, postCtx) => {
+      this.processReadingViewElement(el, postCtx);
+    });
+
+    this.plugin.registerEditorExtension(this.createLivePreviewExtension());
+
+    this.lastColorMode = getActiveColorMode();
+    this.themeObserver = new MutationObserver(() => {
+      const nextMode = getActiveColorMode();
+      if (nextMode === this.lastColorMode) return;
+      this.lastColorMode = nextMode;
+      this.refreshAll();
+    });
+    this.themeObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+  }
+
+  refreshAll(): void {
+    this.pruneDetached();
+    const colorMode = getActiveColorMode();
+    for (const record of this.mounted.values()) {
+      record.ctx.colorMode = colorMode;
+      const svg = record.ctx.mermaidEl.querySelector("svg");
+      if (svg instanceof SVGSVGElement && svg !== record.ctx.svgEl) {
+        record.ctx.svgEl = svg;
+        record.ctx.metrics = this.adapter.extractSvgMetrics(svg);
+      }
+      this.pipeline.refresh(record.ctx);
+    }
+  }
+
+  broadcastSettingsChange(): void {
+    this.pruneDetached();
+    for (const record of this.mounted.values()) {
+      record.ctx.hostEl.dispatchEvent(new CustomEvent("xmr:settings-changed"));
+    }
+  }
+
+  destroyAll(): void {
+    for (const observer of this.pendingObservers.values()) {
+      observer.disconnect();
+    }
+    this.pendingObservers.clear();
+
+    if (this.themeObserver) {
+      this.themeObserver.disconnect();
+      this.themeObserver = null;
+    }
+
+    for (const mermaidEl of Array.from(this.mounted.keys())) {
+      this.unmount(mermaidEl);
+    }
+
+    this.stateStore.clear();
+  }
+
+  private processReadingViewElement(el: HTMLElement, postCtx: MarkdownPostProcessorContext): void {
+    const mermaidEls = this.findMermaidElements(el);
+    if (mermaidEls.length === 0) return;
+
+    for (const mermaidEl of mermaidEls) {
+      this.waitUntilConnected(mermaidEl, 10, () => {
+        // Obsidian also runs MarkdownPostProcessor for Live Preview blocks;
+        // defer Live Preview widgets to the CM6 ViewPlugin so EditorView & write-back work cleanly.
+        if (mermaidEl.closest(".cm-editor, .markdown-source-view")) {
+          return;
+        }
+        const locator = createReadingViewLocator(
+          this.plugin.app,
+          postCtx.sourcePath,
+          el,
+          mermaidEl,
+          postCtx
+        );
+        this.attachWhenReady(mermaidEl, "reading", locator);
+      });
+    }
+  }
+
+  private waitUntilConnected(
+    el: HTMLElement,
+    remainingFrames: number,
+    onReady: () => void
+  ): void {
+    if (el.isConnected) {
+      onReady();
+      return;
+    }
+    if (remainingFrames <= 0) return;
+    window.requestAnimationFrame(() => {
+      this.waitUntilConnected(el, remainingFrames - 1, onReady);
+    });
+  }
+
+  private createLivePreviewExtension(): Extension {
+    const manager = this;
+    return ViewPlugin.fromClass(
+      class {
+        private rafId: number | null = null;
+
+        constructor(view: EditorView) {
+          this.scheduleScan(view);
+        }
+
+        update(update: ViewUpdate): void {
+          if (update.docChanged || update.viewportChanged || update.geometryChanged) {
+            this.scheduleScan(update.view);
+          }
+        }
+
+        destroy(): void {
+          if (this.rafId !== null) {
+            window.cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+          }
+        }
+
+        private scheduleScan(view: EditorView): void {
+          if (this.rafId !== null) return;
+          this.rafId = window.requestAnimationFrame(() => {
+            this.rafId = null;
+            manager.scanLivePreviewDom(view);
+          });
+        }
+      }
+    );
+  }
+
+  private resolveLivePreviewScopeKey(view: EditorView): string {
+    const leafPath = view.dom
+      .closest(".workspace-leaf-content")
+      ?.getAttribute("data-path");
+    if (leafPath) return leafPath;
+    return this.plugin.app.workspace.getActiveFile()?.path ?? "live-preview";
+  }
+
+  private scanLivePreviewDom(view: EditorView): void {
+    this.pruneDetached();
+    const scopeKey = this.resolveLivePreviewScopeKey(view);
+    const candidates = view.dom.querySelectorAll<HTMLElement>(
+      ".cm-preview-code-block .mermaid, .cm-embed-block .mermaid"
+    );
+
+    candidates.forEach((mermaidEl) => {
+      if (this.mounted.has(mermaidEl) || mermaidEl.closest(".xmr-shell")) {
+        return;
+      }
+      const blockEl =
+        mermaidEl.closest<HTMLElement>(".cm-embed-block, .cm-preview-code-block") ?? mermaidEl;
+      const locator = createLivePreviewLocator(view, blockEl, scopeKey);
+      this.attachWhenReady(mermaidEl, "live-preview", locator);
+    });
+  }
+
+  private findMermaidElements(root: HTMLElement): HTMLElement[] {
+    const results: HTMLElement[] = [];
+    if (root.classList.contains("mermaid")) {
+      results.push(root);
+    }
+    root.querySelectorAll<HTMLElement>(".mermaid").forEach((el) => {
+      if (!results.includes(el)) {
+        results.push(el);
+      }
+    });
+    return results;
+  }
+
+  private attachWhenReady(
+    mermaidEl: HTMLElement,
+    viewMode: "reading" | "live-preview",
+    locator: SourceLocator
+  ): void {
+    if (this.mounted.has(mermaidEl) || mermaidEl.closest(".xmr-shell")) {
+      return;
+    }
+
+    const existingSvg = mermaidEl.querySelector("svg");
+    if (existingSvg instanceof SVGSVGElement) {
+      void this.mountDiagram(mermaidEl, existingSvg, viewMode, locator);
+      return;
+    }
+
+    if (this.pendingObservers.has(mermaidEl)) {
+      return;
+    }
+
+    const observer = new MutationObserver(() => {
+      if (!mermaidEl.isConnected) {
+        observer.disconnect();
+        this.pendingObservers.delete(mermaidEl);
+        return;
+      }
+      const svg = mermaidEl.querySelector("svg");
+      if (svg instanceof SVGSVGElement) {
+        observer.disconnect();
+        this.pendingObservers.delete(mermaidEl);
+        void this.mountDiagram(mermaidEl, svg, viewMode, locator);
+      }
+    });
+
+    observer.observe(mermaidEl, { childList: true, subtree: true });
+    this.pendingObservers.set(mermaidEl, observer);
+
+    window.setTimeout(() => {
+      const pending = this.pendingObservers.get(mermaidEl);
+      if (pending === observer) {
+        pending.disconnect();
+        this.pendingObservers.delete(mermaidEl);
+      }
+    }, 5000);
+  }
+
+  private async mountDiagram(
+    mermaidEl: HTMLElement,
+    svgEl: SVGSVGElement,
+    viewMode: "reading" | "live-preview",
+    locator: SourceLocator
+  ): Promise<void> {
+    if (
+      !mermaidEl.isConnected ||
+      this.mounted.has(mermaidEl) ||
+      this.mounting.has(mermaidEl) ||
+      mermaidEl.closest(".xmr-shell")
+    ) {
+      return;
+    }
+
+    const parent = mermaidEl.parentElement;
+    if (!parent) return;
+
+    this.mounting.add(mermaidEl);
+    let source = "";
+    try {
+      source = (await locator.readSource()) ?? "";
+    } finally {
+      this.mounting.delete(mermaidEl);
+    }
+
+    if (!mermaidEl.isConnected || this.mounted.has(mermaidEl) || mermaidEl.closest(".xmr-shell")) {
+      return;
+    }
+
+    const nextSibling = mermaidEl.nextSibling;
+
+    const hostEl = document.createElement("div");
+    hostEl.className = "xmr-shell";
+    hostEl.dataset.xmrView = viewMode;
+
+    const toolbarEl = document.createElement("div");
+    toolbarEl.className = "xmr-toolbar";
+
+    const stageEl = document.createElement("div");
+    stageEl.className = "xmr-stage";
+
+    const canvasEl = document.createElement("div");
+    canvasEl.className = "xmr-canvas";
+
+    parent.insertBefore(hostEl, mermaidEl);
+    hostEl.appendChild(toolbarEl);
+    hostEl.appendChild(stageEl);
+    stageEl.appendChild(canvasEl);
+    canvasEl.appendChild(mermaidEl);
+
+    const breakoutEl =
+      viewMode === "live-preview"
+        ? (hostEl.closest<HTMLElement>(".cm-preview-code-block, .cm-embed-block") ?? hostEl)
+        : hostEl;
+    if (breakoutEl !== hostEl) {
+      breakoutEl.classList.add("xmr-breakout-host");
+    }
+
+    let interactionMode: InteractionMode = "idle";
+    const cleanups: Array<() => void> = [];
+    const pluginState = new Map<string, unknown>();
+    const toolbarItems = new Map<string, ToolbarSlotItem>();
+    const diagramType: DiagramType = this.adapter.detectDiagramType(source, svgEl);
+    const metrics: SvgMetrics = this.adapter.extractSvgMetrics(svgEl);
+
+    // Hide Obsidian 1.15+ native inner zoom controls & neutralize any intermediate wrapper transforms
+    const hiddenNativeEls: Element[] = [];
+    const resetWrapperEls: Element[] = [];
+    for (const child of Array.from(mermaidEl.children)) {
+      if (child !== svgEl && !child.contains(svgEl)) {
+        child.classList.add("xmr-hidden-native-ui");
+        hiddenNativeEls.push(child);
+      }
+    }
+    let walker: HTMLElement | null = svgEl.parentElement;
+    while (walker && walker !== mermaidEl) {
+      walker.classList.add("xmr-native-wrapper-reset");
+      resetWrapperEls.push(walker);
+      walker = walker.parentElement;
+    }
+    cleanups.push(() => {
+      for (const el of hiddenNativeEls) el.classList.remove("xmr-hidden-native-ui");
+      for (const el of resetWrapperEls) el.classList.remove("xmr-native-wrapper-reset");
+      if (breakoutEl !== hostEl) {
+        breakoutEl.classList.remove("xmr-breakout-host");
+        breakoutEl.style.removeProperty("width");
+        breakoutEl.style.removeProperty("max-width");
+        breakoutEl.style.removeProperty("margin-left");
+      }
+    });
+
+    const deterministicContent =
+      source.trim() ||
+      (svgEl.textContent?.replace(/\s+/g, " ").trim() ?? "") ||
+      `dims:${Math.round(metrics.width)}x${Math.round(metrics.height)}`;
+    let activePersistenceKey = buildDiagramPersistenceKey(
+      locator.getScopeKey(),
+      deterministicContent
+    );
+    const persisted = this.stateStore.get(activePersistenceKey);
+    const restoredMotionMode: MotionMode | null =
+      persisted?.motionModeOverride ??
+      (persisted?.motionOverride !== undefined && persisted.motionOverride !== null
+        ? persisted.motionOverride
+          ? "all"
+          : "off"
+        : null);
+
+    // Prevent Live Preview CodeMirror from collapsing the rendered block when clicking/dblclicking inside
+    if (viewMode === "live-preview") {
+      const stopCmCollapse = (evt: Event): void => {
+        const path = typeof evt.composedPath === "function" ? evt.composedPath() : [];
+        const target = evt.target as HTMLElement | null;
+        if (
+          path.includes(stageEl) ||
+          path.includes(toolbarEl) ||
+          Boolean(target?.closest(".xmr-stage, .xmr-toolbar, .xmr-inline-editor, .xmr-selection-bar"))
+        ) {
+          evt.stopPropagation();
+        }
+      };
+      hostEl.addEventListener("mousedown", stopCmCollapse);
+      hostEl.addEventListener("click", stopCmCollapse);
+      hostEl.addEventListener("dblclick", stopCmCollapse);
+      cleanups.push(() => {
+        hostEl.removeEventListener("mousedown", stopCmCollapse);
+        hostEl.removeEventListener("click", stopCmCollapse);
+        hostEl.removeEventListener("dblclick", stopCmCollapse);
+      });
+    }
+
+    const getSettings = this.getSettings;
+    const pipeline = this.pipeline;
+    const adapter = this.adapter;
+    const stateStore = this.stateStore;
+    const onGlobalSettingChange = this.onGlobalSettingChange;
+
+    const ctx: ManagedDiagramContext = {
+      id: `xmr-${this.nextId++}`,
+      get persistenceKey() {
+        return activePersistenceKey;
+      },
+      viewMode,
+      breakoutEl,
+      hostEl,
+      toolbarEl,
+      stageEl,
+      canvasEl,
+      mermaidEl,
+      svgEl,
+      source,
+      diagramType,
+      metrics,
+      colorMode: getActiveColorMode(),
+      presetOverrideId: persisted?.presetOverrideId ?? null,
+      motionOverride: restoredMotionMode,
+      resolvedStyle: null as ResolvedStyle | null,
+      get settings() {
+        return getSettings();
+      },
+      locator,
+      getInteractionMode() {
+        return interactionMode;
+      },
+      setInteractionMode(mode: InteractionMode) {
+        interactionMode = mode;
+        hostEl.dataset.xmrMode = mode;
+      },
+      registerToolbarItem(item: ToolbarSlotItem) {
+        toolbarItems.set(item.id, item);
+      },
+      clearToolbarItems() {
+        toolbarItems.clear();
+        toolbarEl.replaceChildren();
+      },
+      flushToolbar() {
+        toolbarEl.replaceChildren();
+        const sorted = Array.from(toolbarItems.values()).sort((a, b) => a.order - b.order);
+        for (const item of sorted) {
+          const slot = document.createElement("div");
+          slot.className = "xmr-toolbar-slot";
+          slot.dataset.xmrSlot = item.id;
+          toolbarEl.appendChild(slot);
+          item.render(slot);
+        }
+      },
+      addCleanup(cleanup: () => void) {
+        cleanups.push(cleanup);
+      },
+      requestRefresh() {
+        const latestSvg = mermaidEl.querySelector("svg");
+        if (latestSvg instanceof SVGSVGElement && latestSvg !== ctx.svgEl) {
+          ctx.svgEl = latestSvg;
+          ctx.metrics = adapter.extractSvgMetrics(latestSvg);
+        }
+        ctx.colorMode = getActiveColorMode();
+        pipeline.refresh(ctx);
+      },
+      getPluginState<T>(key: string): T | undefined {
+        return pluginState.get(key) as T | undefined;
+      },
+      setPluginState<T>(key: string, value: T): void {
+        pluginState.set(key, value);
+      },
+      getPersistedState(): PersistedDiagramState | undefined {
+        return stateStore.get(activePersistenceKey);
+      },
+      savePersistedState(patch: Partial<PersistedDiagramState>): void {
+        stateStore.patch(activePersistenceKey, patch);
+      },
+      migratePersistedState(nextSource: string): void {
+        const nextContent = nextSource.trim();
+        if (!nextContent) return;
+        const nextKey = buildDiagramPersistenceKey(locator.getScopeKey(), nextContent);
+        stateStore.migrate(activePersistenceKey, nextKey);
+        activePersistenceKey = nextKey;
+      },
+      requestInlineEdit(request: InlineEditRequest): void {
+        hostEl.dispatchEvent(new CustomEvent("xmr:edit-request", { detail: request }));
+      },
+      setGlobalSetting<K extends keyof XMermaidSettings>(
+        key: K,
+        value: XMermaidSettings[K],
+        options?: { refresh?: boolean }
+      ): void {
+        onGlobalSettingChange?.(key, value, options);
+      }
+    };
+
+    hostEl.dataset.xmrMode = "idle";
+    this.mounted.set(mermaidEl, {
+      ctx,
+      originalParent: parent,
+      originalNextSibling: nextSibling,
+      cleanups
+    });
+
+    this.pipeline.mount(ctx);
+  }
+
+  private pruneDetached(): void {
+    for (const [mermaidEl] of this.mounted) {
+      if (!mermaidEl.isConnected) {
+        this.unmount(mermaidEl);
+      }
+    }
+  }
+
+  private unmount(mermaidEl: HTMLElement): void {
+    const record = this.mounted.get(mermaidEl);
+    if (!record) return;
+
+    this.mounted.delete(mermaidEl);
+    this.pipeline.destroy(record.ctx);
+
+    for (let i = record.cleanups.length - 1; i >= 0; i--) {
+      try {
+        record.cleanups[i]();
+      } catch {
+        // ignore cleanup errors during teardown
+      }
+    }
+
+    const { hostEl } = record.ctx;
+    if (hostEl.parentElement) {
+      if (mermaidEl.parentElement === record.ctx.canvasEl) {
+        if (
+          record.originalNextSibling &&
+          record.originalNextSibling.parentElement === hostEl.parentElement
+        ) {
+          hostEl.parentElement.insertBefore(mermaidEl, record.originalNextSibling);
+        } else {
+          hostEl.parentElement.insertBefore(mermaidEl, hostEl);
+        }
+      }
+      hostEl.remove();
+    }
+  }
+}
