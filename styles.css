@@ -1,38 +1,50 @@
-/* X Mermaid Render — Composable Mermaid Enhancement Styles */
+/* x-mermaid — Composable Mermaid Enhancement Styles */
 
 /* Allow breakout host & ancestors to expand smoothly without double borders */
-.cm-sizer:has(.xmr-shell),
-.cm-contentContainer:has(.xmr-shell),
-.cm-content:has(.xmr-shell),
-.cm-embed-block:has(.xmr-shell),
-.cm-preview-code-block:has(.xmr-shell),
-.markdown-preview-sizer:has(.xmr-shell),
-.markdown-preview-sizer > div:has(.xmr-shell),
-.block-language-mermaid:has(.xmr-shell) {
-  overflow: visible !important;
-  contain: none !important;
+body .markdown-source-view.mod-cm6 .xmr-has-diagram,
+body .markdown-preview-view .xmr-has-diagram,
+body .xmr-has-diagram {
+  overflow: visible;
+  contain: none;
 }
 
+body .markdown-source-view.mod-cm6 .cm-preview-code-block.xmr-breakout-host,
+body .markdown-source-view.mod-cm6 .cm-embed-block.xmr-breakout-host,
 .cm-preview-code-block.xmr-breakout-host,
 .cm-embed-block.xmr-breakout-host {
-  overflow: visible !important;
-  contain: none !important;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  max-width: none !important;
+  overflow: visible;
+  contain: none;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  max-width: none;
 }
 
-.markdown-preview-view .xmr-shell,
-.markdown-source-view .xmr-shell {
+body .markdown-source-view.mod-cm6 .cm-preview-code-block.xmr-breakout-active,
+body .markdown-source-view.mod-cm6 .cm-embed-block.xmr-breakout-active,
+body .markdown-preview-view .xmr-shell.xmr-breakout-active,
+body .markdown-source-view .xmr-shell.xmr-breakout-active {
+  width: var(--xmr-breakout-width, 100%);
+  max-width: none;
+  margin-left: var(--xmr-breakout-offset, 0px);
+}
+
+body .markdown-preview-view .xmr-shell,
+body .markdown-source-view .xmr-shell {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-width: none !important;
+  max-width: none;
   margin-top: 12px;
   margin-bottom: 16px;
   font-family: var(--xmr-font-family, inherit);
+}
+
+body .xmr-breakout-host > .xmr-shell {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
 }
 
 .xmr-stage {
@@ -125,29 +137,35 @@
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Hide Obsidian 1.15+ Pele native zoom buttons & neutralize nested container chrome */
-.xmr-shell .mermaid > .xmr-hidden-native-ui,
-.xmr-shell .mermaid button,
-.xmr-shell .mermaid [class*="zoom"],
-.xmr-shell .mermaid [class*="control"] {
-  display: none !important;
+body .xmr-shell .mermaid svg.xmr-svg-canvas,
+body .xmr-fullscreen-shell .mermaid svg.xmr-svg-canvas {
+  max-width: none;
+  transform: none;
 }
 
-.xmr-shell .mermaid,
-.xmr-shell .mermaid .xmr-native-wrapper-reset,
-.xmr-fullscreen-shell .mermaid {
-  position: static !important;
-  overflow: visible !important;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  transform: none !important;
-  width: auto !important;
-  height: auto !important;
-  max-width: none !important;
-  max-height: none !important;
+/* Hide Obsidian 1.15+ Pele native zoom buttons & neutralize nested container chrome */
+body .xmr-shell .mermaid > .xmr-hidden-native-ui,
+body .xmr-shell .mermaid button,
+body .xmr-shell .mermaid [class*="zoom"],
+body .xmr-shell .mermaid [class*="control"] {
+  display: none;
+}
+
+body .xmr-shell .mermaid,
+body .xmr-shell .mermaid .xmr-native-wrapper-reset,
+body .xmr-fullscreen-shell .mermaid {
+  position: static;
+  overflow: visible;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  transform: none;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
   display: block;
 }
 
@@ -285,81 +303,77 @@
 }
 
 /* Scoped SVG Visual Restyling — Pele (Obsidian 1.15+) + Legacy Mermaid */
-.xmr-theme-enabled .mermaid svg {
-  font-family: var(--xmr-font-family, inherit) !important;
+body .xmr-theme-enabled .mermaid svg {
+  font-family: var(--xmr-font-family, inherit);
   letter-spacing: var(--xmr-letter-spacing, 0);
 }
 
-.xmr-theme-enabled .mermaid svg .pele-node rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .pele-node circle:not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .pele-node ellipse:not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .pele-node path:not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .pele-node polygon:not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .node rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .node circle:not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .node ellipse:not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .node path:not([style*="fill"]) {
-  fill: var(--xmr-node-bg) !important;
-  stroke: var(--xmr-node-border) !important;
-  stroke-width: var(--xmr-node-stroke-width, 1.2px) !important;
+body .xmr-theme-enabled .mermaid svg .pele-node rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .pele-node circle:not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .pele-node ellipse:not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .pele-node path:not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .pele-node polygon:not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .node rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .node circle:not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .node ellipse:not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .node path:not([style*="fill"]) {
+  fill: var(--xmr-node-bg);
+  stroke: var(--xmr-node-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.2px);
 }
 
-.xmr-theme-enabled .mermaid svg .pele-node[data-xmr-role="decision"] polygon:not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .node[data-xmr-role="decision"] polygon:not([style*="fill"]) {
-  fill: var(--xmr-accent-decision-bg) !important;
-  stroke: var(--xmr-accent-decision-border) !important;
-  stroke-width: var(--xmr-node-stroke-width, 1.2px) !important;
+body .xmr-theme-enabled .mermaid svg .pele-node[data-xmr-role="decision"] polygon:not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .node[data-xmr-role="decision"] polygon:not([style*="fill"]) {
+  fill: var(--xmr-accent-decision-bg);
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.2px);
 }
 
-.xmr-theme-enabled .mermaid svg .pele-node[data-xmr-role="decision"] .pele-label,
-.xmr-theme-enabled .mermaid svg .pele-node[data-xmr-role="decision"] text,
-.xmr-theme-enabled .mermaid svg .node[data-xmr-role="decision"] .nodeLabel,
-.xmr-theme-enabled .mermaid svg .node[data-xmr-role="decision"] text {
-  fill: var(--xmr-accent-decision-text) !important;
-  color: var(--xmr-accent-decision-text) !important;
+body .xmr-theme-enabled .mermaid svg .pele-node[data-xmr-role="decision"] .pele-label,
+body .xmr-theme-enabled .mermaid svg .pele-node[data-xmr-role="decision"] text,
+body .xmr-theme-enabled .mermaid svg .node[data-xmr-role="decision"] .nodeLabel,
+body .xmr-theme-enabled .mermaid svg .node[data-xmr-role="decision"] text {
+  fill: var(--xmr-accent-decision-text);
+  color: var(--xmr-accent-decision-text);
 }
 
-.xmr-theme-enabled .mermaid svg .pele-node .pele-label,
-.xmr-theme-enabled .mermaid svg .pele-node text,
-.xmr-theme-enabled .mermaid svg .pele-node span,
-.xmr-theme-enabled .mermaid svg .node .nodeLabel,
-.xmr-theme-enabled .mermaid svg .node text,
-.xmr-theme-enabled .mermaid svg .node span {
-  font-family: var(--xmr-font-family, inherit) !important;
+body .xmr-theme-enabled .mermaid svg .pele-node .pele-label,
+body .xmr-theme-enabled .mermaid svg .pele-node text,
+body .xmr-theme-enabled .mermaid svg .pele-node span,
+body .xmr-theme-enabled .mermaid svg .node .nodeLabel,
+body .xmr-theme-enabled .mermaid svg .node text,
+body .xmr-theme-enabled .mermaid svg .node span {
+  font-family: var(--xmr-font-family, inherit);
   color: var(--xmr-node-text);
   fill: var(--xmr-node-text);
   font-weight: var(--xmr-node-font-weight, 500);
 }
 
-.xmr-theme-enabled[data-xmr-shadow="soft"] .mermaid svg .pele-node,
-.xmr-theme-enabled[data-xmr-shadow="soft"] .mermaid svg .node {
+body .xmr-theme-enabled[data-xmr-shadow="soft"] .mermaid svg .pele-node,
+body .xmr-theme-enabled[data-xmr-shadow="soft"] .mermaid svg .node {
   filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.08));
 }
 
-.xmr-theme-enabled .mermaid svg .pele-cluster rect:not([style*="fill"]),
-.xmr-theme-enabled .mermaid svg .cluster rect:not([style*="fill"]) {
-  fill: var(--xmr-cluster-bg) !important;
-  stroke: var(--xmr-cluster-border) !important;
-  stroke-width: var(--xmr-cluster-stroke-width, 1px) !important;
+body .xmr-theme-enabled .mermaid svg .pele-cluster rect:not([style*="fill"]),
+body .xmr-theme-enabled .mermaid svg .cluster rect:not([style*="fill"]) {
+  fill: var(--xmr-cluster-bg);
+  stroke: var(--xmr-cluster-border);
+  stroke-width: var(--xmr-cluster-stroke-width, 1px);
   stroke-dasharray: var(--xmr-cluster-dasharray, 4 3);
 }
 
-.xmr-theme-enabled .mermaid svg .pele-cluster-label,
-.xmr-theme-enabled .mermaid svg .pele-cluster text,
-.xmr-theme-enabled .mermaid svg .cluster-label .nodeLabel,
-.xmr-theme-enabled .mermaid svg .cluster-label text,
-.xmr-theme-enabled .mermaid svg .cluster span {
-  font-family: var(--xmr-font-family, inherit) !important;
-  color: var(--xmr-cluster-label) !important;
-  fill: var(--xmr-cluster-label) !important;
+body .xmr-theme-enabled .mermaid svg .pele-cluster-label,
+body .xmr-theme-enabled .mermaid svg .pele-cluster text,
+body .xmr-theme-enabled .mermaid svg .cluster-label .nodeLabel,
+body .xmr-theme-enabled .mermaid svg .cluster-label text,
+body .xmr-theme-enabled .mermaid svg .cluster span {
+  font-family: var(--xmr-font-family, inherit);
+  color: var(--xmr-cluster-label);
+  fill: var(--xmr-cluster-label);
   font-weight: var(--xmr-cluster-font-weight, 600);
 }
 
-.xmr-theme-enabled .mermaid svg .xmr-cluster-title-tight {
-  letter-spacing: 0.01em !important;
-}
-
-.xmr-theme-enabled .mermaid svg .xmr-cluster-fo-fit {
+body .xmr-theme-enabled .mermaid svg .xmr-cluster-fo-fit {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -368,410 +382,416 @@
   word-break: break-word;
 }
 
-.xmr-theme-enabled .mermaid svg .xmr-cluster-fo-fit[data-xmr-lines="1"] {
+body .xmr-theme-enabled .mermaid svg .xmr-cluster-fo-fit[data-xmr-lines="1"] {
   -webkit-line-clamp: 1;
 }
 
-.xmr-theme-enabled .mermaid svg .xmr-cluster-fo-fit[data-xmr-lines="2"] {
+body .xmr-theme-enabled .mermaid svg .xmr-cluster-fo-fit[data-xmr-lines="2"] {
   -webkit-line-clamp: 2;
 }
 
-.xmr-theme-enabled .mermaid svg .pele-edge path:not(.pele-marker):not([style*="stroke"]),
-.xmr-theme-enabled .mermaid svg .edgePaths path.flowchart-link:not([style*="stroke"]),
-.xmr-theme-enabled .mermaid svg .edgePath path.path:not([style*="stroke"]) {
-  stroke: var(--xmr-edge-color) !important;
-  stroke-width: var(--xmr-edge-stroke-width, 1.5px) !important;
+body .xmr-theme-enabled .mermaid svg .pele-edge path:not(.pele-marker):not([style*="stroke"]),
+body .xmr-theme-enabled .mermaid svg .edgePaths path.flowchart-link:not([style*="stroke"]),
+body .xmr-theme-enabled .mermaid svg .edgePath path.path:not([style*="stroke"]) {
+  stroke: var(--xmr-edge-color);
+  stroke-width: var(--xmr-edge-stroke-width, 1.5px);
 }
 
-.xmr-theme-enabled .mermaid svg .pele-marker,
-.xmr-theme-enabled .mermaid svg .marker,
-.xmr-theme-enabled .mermaid svg .arrowMarkerPath {
-  fill: var(--xmr-edge-color) !important;
-  stroke: var(--xmr-edge-color) !important;
+body .xmr-theme-enabled .mermaid svg .pele-marker,
+body .xmr-theme-enabled .mermaid svg .marker,
+body .xmr-theme-enabled .mermaid svg .arrowMarkerPath {
+  fill: var(--xmr-edge-color);
+  stroke: var(--xmr-edge-color);
 }
 
-.xmr-theme-enabled .mermaid svg .pele-edge-label rect,
-.xmr-theme-enabled .mermaid svg .edgeLabel rect,
-.xmr-theme-enabled .mermaid svg .edgeLabel .labelBkg {
-  fill: var(--xmr-edge-label-bg) !important;
-  background-color: var(--xmr-edge-label-bg) !important;
+body .xmr-theme-enabled .mermaid svg .pele-edge-label rect,
+body .xmr-theme-enabled .mermaid svg .edgeLabel rect,
+body .xmr-theme-enabled .mermaid svg .edgeLabel .labelBkg {
+  fill: var(--xmr-edge-label-bg);
+  background-color: var(--xmr-edge-label-bg);
 }
 
-.xmr-theme-enabled .mermaid svg .pele-edge-label text,
-.xmr-theme-enabled .mermaid svg .pele-edge-label span,
-.xmr-theme-enabled .mermaid svg .edgeLabel span,
-.xmr-theme-enabled .mermaid svg .edgeLabel p {
-  font-family: var(--xmr-font-family, inherit) !important;
-  color: var(--xmr-edge-label-text) !important;
-  fill: var(--xmr-edge-label-text) !important;
+body .xmr-theme-enabled .mermaid svg .pele-edge-label text,
+body .xmr-theme-enabled .mermaid svg .pele-edge-label span,
+body .xmr-theme-enabled .mermaid svg .edgeLabel span,
+body .xmr-theme-enabled .mermaid svg .edgeLabel p {
+  font-family: var(--xmr-font-family, inherit);
+  color: var(--xmr-edge-label-text);
+  fill: var(--xmr-edge-label-text);
 }
 
 /* Preset signature styles */
 
 /* 1. Whiteboard Flow: airy white cards on dots + 4-color workflow connectors & capsule pills */
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-node:not(.xmr-node-hover):not(.xmr-node-pressed):not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both):not(.xmr-focus-dimmed),
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .node:not(.xmr-node-hover):not(.xmr-node-pressed):not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both):not(.xmr-focus-dimmed) {
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-node:not(.xmr-node-hover):not(.xmr-node-pressed):not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both):not(.xmr-focus-dimmed),
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .node:not(.xmr-node-hover):not(.xmr-node-pressed):not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both):not(.xmr-focus-dimmed) {
   filter: drop-shadow(0 3px 10px rgba(15, 23, 42, 0.065));
 }
 
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #22A6D8 !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: #22A6D8;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
-  fill: #22A6D8 !important;
-  stroke: #22A6D8 !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #22A6D8;
+  stroke: #22A6D8;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="0"] rect,
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="0"] rect {
-  stroke: #22A6D8 !important;
-  stroke-width: 1.25px !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="0"] rect,
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="0"] rect {
+  stroke: #22A6D8;
+  stroke-width: 1.25px;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="0"] .labelBkg {
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="0"] .labelBkg {
   border: 1.25px solid #22A6D8;
   border-radius: 999px;
 }
 
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #2BB673 !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: #2BB673;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
-  fill: #2BB673 !important;
-  stroke: #2BB673 !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #2BB673;
+  stroke: #2BB673;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="1"] rect,
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="1"] rect {
-  stroke: #2BB673 !important;
-  stroke-width: 1.25px !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="1"] rect,
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="1"] rect {
+  stroke: #2BB673;
+  stroke-width: 1.25px;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="1"] .labelBkg {
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="1"] .labelBkg {
   border: 1.25px solid #2BB673;
   border-radius: 999px;
 }
 
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #E5A024 !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: #E5A024;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
-  fill: #E5A024 !important;
-  stroke: #E5A024 !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #E5A024;
+  stroke: #E5A024;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="2"] rect,
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="2"] rect {
-  stroke: #E5A024 !important;
-  stroke-width: 1.25px !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="2"] rect,
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="2"] rect {
+  stroke: #E5A024;
+  stroke-width: 1.25px;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="2"] .labelBkg {
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="2"] .labelBkg {
   border: 1.25px solid #E5A024;
   border-radius: 999px;
 }
 
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #8B6CE8 !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: #8B6CE8;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
-  fill: #8B6CE8 !important;
-  stroke: #8B6CE8 !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #8B6CE8;
+  stroke: #8B6CE8;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="3"] rect,
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="3"] rect {
-  stroke: #8B6CE8 !important;
-  stroke-width: 1.25px !important;
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="3"] rect,
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="3"] rect {
+  stroke: #8B6CE8;
+  stroke-width: 1.25px;
 }
-.xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="3"] .labelBkg {
+body .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="3"] .labelBkg {
   border: 1.25px solid #8B6CE8;
   border-radius: 999px;
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #38BDF8 !important;
+  stroke: #38BDF8;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #34D399 !important;
+  stroke: #34D399;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #FBBF24 !important;
+  stroke: #FBBF24;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #A78BFA !important;
+  stroke: #A78BFA;
 }
 
 /* 2. Sticky Note: pastel paper cards + saturated left accent bars */
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node:not(.xmr-node-hover):not(.xmr-node-pressed):not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both):not(.xmr-focus-dimmed),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node:not(.xmr-node-hover):not(.xmr-node-pressed):not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both):not(.xmr-focus-dimmed) {
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node:not(.xmr-node-hover):not(.xmr-node-pressed):not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both):not(.xmr-focus-dimmed),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node:not(.xmr-node-hover):not(.xmr-node-pressed):not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both):not(.xmr-focus-dimmed) {
   filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.09));
 }
 
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node rect.xmr-sticky-strip,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node rect.xmr-sticky-strip {
-  stroke: none !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node rect.xmr-sticky-strip {
+  stroke: none;
 }
 
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] polygon:not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] polygon:not([style*="fill"]) {
-  fill: #FEF7D6 !important;
-  stroke: #EFE099 !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] polygon:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] polygon:not([style*="fill"]) {
+  fill: #FEF7D6;
+  stroke: #EFE099;
 }
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] rect.xmr-sticky-strip,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] rect.xmr-sticky-strip {
-  fill: #F5D90A !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] rect.xmr-sticky-strip {
+  fill: #F5D90A;
 }
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] .pele-label,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] text,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] .nodeLabel,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] text {
-  fill: #2D2A1E !important;
-  color: #2D2A1E !important;
-}
-
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] polygon:not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] polygon:not([style*="fill"]) {
-  fill: #DCEBFB !important;
-  stroke: #B7D5F7 !important;
-}
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] rect.xmr-sticky-strip,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] rect.xmr-sticky-strip {
-  fill: #3B82F6 !important;
-}
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] .pele-label,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] text,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] .nodeLabel,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] text {
-  fill: #1E2B3C !important;
-  color: #1E2B3C !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] .pele-label,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] text,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] .nodeLabel,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] text {
+  fill: #2D2A1E;
+  color: #2D2A1E;
 }
 
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] polygon:not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] polygon:not([style*="fill"]) {
-  fill: #EFE5FC !important;
-  stroke: #D6BEF8 !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] polygon:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] polygon:not([style*="fill"]) {
+  fill: #DCEBFB;
+  stroke: #B7D5F7;
 }
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] rect.xmr-sticky-strip,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] rect.xmr-sticky-strip {
-  fill: #A855F7 !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] rect.xmr-sticky-strip {
+  fill: #3B82F6;
 }
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] .pele-label,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] text,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] .nodeLabel,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] text {
-  fill: #2D2140 !important;
-  color: #2D2140 !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] .pele-label,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] text,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] .nodeLabel,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] text {
+  fill: #1E2B3C;
+  color: #1E2B3C;
 }
 
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] polygon:not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] polygon:not([style*="fill"]) {
-  fill: #DFF5E9 !important;
-  stroke: #B2E4C9 !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] polygon:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] polygon:not([style*="fill"]) {
+  fill: #EFE5FC;
+  stroke: #D6BEF8;
 }
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] rect.xmr-sticky-strip,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] rect.xmr-sticky-strip {
-  fill: #22C55E !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] rect.xmr-sticky-strip {
+  fill: #A855F7;
 }
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] .pele-label,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] text,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] .nodeLabel,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] text {
-  fill: #193224 !important;
-  color: #193224 !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] .pele-label,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] text,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] .nodeLabel,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] text {
+  fill: #2D2140;
+  color: #2D2140;
+}
+
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] polygon:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] polygon:not([style*="fill"]) {
+  fill: #DFF5E9;
+  stroke: #B2E4C9;
+}
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] rect.xmr-sticky-strip {
+  fill: #22C55E;
+}
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] .pele-label,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] text,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] .nodeLabel,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] text {
+  fill: #193224;
+  color: #193224;
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
-  fill: #2E2A19 !important;
-  stroke: #594D24 !important;
+  fill: #2E2A19;
+  stroke: #594D24;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] rect.xmr-sticky-strip,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] rect.xmr-sticky-strip {
-  fill: #FACC15 !important;
+  fill: #FACC15;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] .pele-label,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] text,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] .nodeLabel,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] text {
-  fill: #F5F0D8 !important;
-  color: #F5F0D8 !important;
+  fill: #F5F0D8;
+  color: #F5F0D8;
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
-  fill: #1B2838 !important;
-  stroke: #314B6B !important;
+  fill: #1B2838;
+  stroke: #314B6B;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] rect.xmr-sticky-strip,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] rect.xmr-sticky-strip {
-  fill: #60A5FA !important;
+  fill: #60A5FA;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] .pele-label,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] text,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] .nodeLabel,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] text {
-  fill: #DFECFC !important;
-  color: #DFECFC !important;
+  fill: #DFECFC;
+  color: #DFECFC;
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
-  fill: #291F38 !important;
-  stroke: #4D386E !important;
+  fill: #291F38;
+  stroke: #4D386E;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] rect.xmr-sticky-strip,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] rect.xmr-sticky-strip {
-  fill: #C084FC !important;
+  fill: #C084FC;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] .pele-label,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] text,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] .nodeLabel,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] text {
-  fill: #EDE4FC !important;
-  color: #EDE4FC !important;
+  fill: #EDE4FC;
+  color: #EDE4FC;
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
-  fill: #192E22 !important;
-  stroke: #2E5740 !important;
+  fill: #192E22;
+  stroke: #2E5740;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] rect.xmr-sticky-strip,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] rect.xmr-sticky-strip {
-  fill: #4ADE80 !important;
+  fill: #4ADE80;
 }
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] .pele-label,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] text,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] .nodeLabel,
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] text {
-  fill: #DCF5E6 !important;
-  color: #DCF5E6 !important;
+  fill: #DCF5E6;
+  color: #DCF5E6;
 }
 
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-edge-label rect,
-.xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .edgeLabel rect {
-  stroke: var(--xmr-cluster-border) !important;
-  stroke-width: 0.9px !important;
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-edge-label rect,
+body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .edgeLabel rect {
+  stroke: var(--xmr-cluster-border);
+  stroke-width: 0.9px;
 }
 
 /* 3. High Contrast: cream grid + dark solid blocks + white text + orange triggers */
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .xmr-toolbar-btn,
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .xmr-toolbar-select,
-.xmr-fullscreen-shell[data-xmr-preset="high-contrast"] .xmr-fs-title,
-.xmr-fullscreen-shell[data-xmr-preset="high-contrast"] .xmr-fs-close-btn {
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .xmr-toolbar-btn,
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .xmr-toolbar-select,
+body .xmr-fullscreen-shell[data-xmr-preset="high-contrast"] .xmr-fs-title,
+body .xmr-fullscreen-shell[data-xmr-preset="high-contrast"] .xmr-fs-close-btn {
   color: var(--xmr-cluster-label);
 }
 
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .xmr-toolbar-btn.is-active {
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .xmr-toolbar-btn.is-active {
   color: var(--xmr-accent-primary-text);
 }
 
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) polygon:not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) polygon:not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="decision"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) polygon:not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="decision"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) polygon:not([style*="fill"]) {
-  fill: var(--xmr-accent-decision-bg) !important;
-  stroke: var(--xmr-accent-decision-border) !important;
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) polygon:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) polygon:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="decision"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) polygon:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="decision"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) polygon:not([style*="fill"]) {
+  fill: var(--xmr-accent-decision-bg);
+  stroke: var(--xmr-accent-decision-border);
 }
 
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) .pele-label,
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) text,
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) .nodeLabel,
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) text,
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="decision"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) .pele-label,
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="decision"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) text {
-  fill: var(--xmr-accent-decision-text) !important;
-  color: var(--xmr-accent-decision-text) !important;
-  font-weight: 600 !important;
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) .pele-label,
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) text,
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) .nodeLabel,
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="entry"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) text,
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="decision"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) .pele-label,
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="decision"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) text {
+  fill: var(--xmr-accent-decision-text);
+  color: var(--xmr-accent-decision-text);
+  font-weight: 600;
 }
 
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="terminal"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="terminal"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]) {
-  fill: #0A0A0A !important;
-  stroke: #0A0A0A !important;
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="terminal"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="terminal"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #0A0A0A;
+  stroke: #0A0A0A;
 }
 
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-edge-label rect,
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .edgeLabel rect {
-  stroke: var(--xmr-edge-color) !important;
-  stroke-width: 1px !important;
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-edge-label rect,
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .edgeLabel rect {
+  stroke: var(--xmr-edge-color);
+  stroke-width: 1px;
 }
 
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream polygon:not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon:not([style*="fill"]) {
-  fill: color-mix(in srgb, #FF821C 45%, #2A1608) !important;
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream polygon:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon:not([style*="fill"]) {
+  fill: color-mix(in srgb, #FF821C 45%, #2A1608);
 }
 
 /* 4. Signal Dark: always-dark obsidian dot matrix + electric cobalt signal paths */
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-selection-bar,
-.xmr-fullscreen-shell[data-xmr-preset="signal-dark"] .xmr-fs-header-pill,
-.xmr-fullscreen-shell[data-xmr-preset="signal-dark"] .xmr-fs-close-btn,
-.xmr-fullscreen-shell[data-xmr-preset="signal-dark"] .xmr-fs-dock {
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-selection-bar,
+body .xmr-fullscreen-shell[data-xmr-preset="signal-dark"] .xmr-fs-header-pill,
+body .xmr-fullscreen-shell[data-xmr-preset="signal-dark"] .xmr-fs-close-btn,
+body .xmr-fullscreen-shell[data-xmr-preset="signal-dark"] .xmr-fs-dock {
   background: rgba(17, 19, 26, 0.92);
   border-color: #2B2F3B;
   color: #E2E6F0;
 }
 
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar-btn,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar-select {
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar-btn,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar-select {
   color: #CBD5E1;
 }
 
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar-select {
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar-select {
   background-color: rgba(24, 27, 37, 0.85);
   border-color: #2E323E;
 }
 
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar-btn.is-active {
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .xmr-toolbar-btn.is-active {
   background: #0E2933;
   color: #CFFAFE;
   border-color: #22D3EE;
 }
 
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-role="signal"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-role="signal"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: #2F74FF !important;
-  stroke-width: 2px !important;
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-role="signal"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-role="signal"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: #2F74FF;
+  stroke-width: 2px;
   filter: drop-shadow(0 0 5px rgba(47, 116, 255, 0.5));
 }
 
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-role="signal"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-role="signal"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
-  fill: #2F74FF !important;
-  stroke: #2F74FF !important;
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-role="signal"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-role="signal"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #2F74FF;
+  stroke: #2F74FF;
 }
 
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .pele-cluster-label,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .pele-cluster text,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .cluster-label .nodeLabel,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .cluster-label text {
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .pele-cluster-label,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .pele-cluster text,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .cluster-label .nodeLabel,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .cluster-label text {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-active .node.xmr-focus-self,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-self,
-.xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-active .cluster.xmr-focus-self {
+body .xmr-theme-enabled[data-xmr-preset] .mermaid svg .pele-cluster text.xmr-cluster-title.xmr-cluster-title-tight,
+body .xmr-theme-enabled[data-xmr-preset] .mermaid svg .cluster-label text.xmr-cluster-title.xmr-cluster-title-tight,
+body .xmr-theme-enabled[data-xmr-preset] .mermaid svg text.xmr-cluster-title.xmr-cluster-title-tight {
+  letter-spacing: 0.01em;
+}
+
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-active .node.xmr-focus-self,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-self,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-active .cluster.xmr-focus-self {
   filter: drop-shadow(0 0 12px rgba(47, 116, 255, 0.42));
 }
 
@@ -786,7 +806,7 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
   cursor: pointer;
 }
 
-/* Flowing edge motion (3-state: All / Focus / Off) */
+/* Flowing edge motion */
 @keyframes xmr-edge-flow {
   from {
     stroke-dashoffset: var(--xmr-motion-cycle, 28);
@@ -796,27 +816,28 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
   }
 }
 
-.xmr-motion-on .mermaid svg:not(.xmr-focus-active) .xmr-flow-edge:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.xmr-motion-on .mermaid svg:not(.xmr-focus-active) .pele-edge path:not(.pele-marker):not(.xmr-edge-hit-target),
-.xmr-motion-on .mermaid svg:not(.xmr-focus-active) .edgePaths path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.xmr-motion-on .mermaid svg:not(.xmr-focus-active) .edgePath path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.xmr-motion-on .mermaid svg:not(.xmr-focus-active) path.flowchart-link:not(.xmr-edge-hit-target),
-.xmr-motion-on .mermaid svg:not(.xmr-focus-active) path[data-edge="true"]:not(.xmr-edge-hit-target),
-.xmr-motion-on .mermaid svg.xmr-focus-active .xmr-edge-flowing:not(.xmr-edge-hit-target) {
-  stroke-dasharray: var(--xmr-motion-dasharray, 8 6) !important;
-  stroke-linecap: round !important;
-  stroke-opacity: var(--xmr-motion-opacity, 0.95) !important;
-  animation: xmr-edge-flow var(--xmr-motion-speed, 1.15s) linear infinite !important;
-  animation-play-state: running !important;
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .xmr-flow-edge:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .pele-edge path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .edgePaths path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .edgePath path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) path.flowchart-link:not(.xmr-edge-hit-target),
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) path[data-edge="true"]:not(.xmr-edge-hit-target),
+body .xmr-motion-on .mermaid svg.xmr-focus-active .xmr-edge-flowing:not(.xmr-edge-hit-target) {
+  stroke-dasharray: var(--xmr-motion-dasharray, 8 6);
+  stroke-linecap: round;
+  stroke-opacity: var(--xmr-motion-opacity, 0.95);
+  animation: xmr-edge-flow var(--xmr-motion-speed, 1.15s) linear infinite;
+  animation-play-state: running;
 }
 
 /* Invisible wide hit target for thin edges */
-.mermaid svg path.xmr-edge-hit-target {
-  stroke: transparent !important;
-  fill: none !important;
-  animation: none !important;
-  stroke-dasharray: none !important;
-  pointer-events: stroke !important;
+body .xmr-shell .mermaid svg path.xmr-edge-hit-target,
+body .xmr-fullscreen-shell .mermaid svg path.xmr-edge-hit-target {
+  stroke: transparent;
+  fill: none;
+  animation: none;
+  stroke-dasharray: none;
+  pointer-events: stroke;
   cursor: pointer;
 }
 
@@ -854,444 +875,698 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
     opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mermaid svg .pele-node.xmr-node-pressed,
-.mermaid svg .node.xmr-node-pressed {
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pressed,
+body .xmr-shell .mermaid svg .node.xmr-node-pressed,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pressed,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pressed {
   filter: brightness(0.95);
 }
 
-.mermaid svg .pele-node.xmr-node-pressed rect:not(.xmr-sticky-strip),
-.mermaid svg .pele-node.xmr-node-pressed polygon,
-.mermaid svg .pele-node.xmr-node-pressed circle,
-.mermaid svg .pele-node.xmr-node-pressed ellipse,
-.mermaid svg .pele-node.xmr-node-pressed > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .node.xmr-node-pressed rect:not(.xmr-sticky-strip),
-.mermaid svg .node.xmr-node-pressed polygon,
-.mermaid svg .node.xmr-node-pressed circle,
-.mermaid svg .node.xmr-node-pressed ellipse,
-.mermaid svg .node.xmr-node-pressed > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 1.1px) !important;
-  transition-duration: 60ms !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pressed rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pressed polygon,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pressed circle,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pressed ellipse,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pressed > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .node.xmr-node-pressed rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .node.xmr-node-pressed polygon,
+body .xmr-shell .mermaid svg .node.xmr-node-pressed circle,
+body .xmr-shell .mermaid svg .node.xmr-node-pressed ellipse,
+body .xmr-shell .mermaid svg .node.xmr-node-pressed > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pressed rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pressed polygon,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pressed circle,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pressed ellipse,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pressed > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pressed rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pressed polygon,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pressed circle,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pressed ellipse,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pressed > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 1.1px);
+  transition-duration: 60ms;
 }
 
-.mermaid svg .pele-node.xmr-node-pending rect:not(.xmr-sticky-strip),
-.mermaid svg .pele-node.xmr-node-pending polygon,
-.mermaid svg .pele-node.xmr-node-pending circle,
-.mermaid svg .pele-node.xmr-node-pending ellipse,
-.mermaid svg .pele-node.xmr-node-pending > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .node.xmr-node-pending rect:not(.xmr-sticky-strip),
-.mermaid svg .node.xmr-node-pending polygon,
-.mermaid svg .node.xmr-node-pending circle,
-.mermaid svg .node.xmr-node-pending ellipse,
-.mermaid svg .node.xmr-node-pending > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 1.1px) !important;
-  transition-duration: 60ms !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pending rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pending polygon,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pending circle,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pending ellipse,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-pending > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .node.xmr-node-pending rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .node.xmr-node-pending polygon,
+body .xmr-shell .mermaid svg .node.xmr-node-pending circle,
+body .xmr-shell .mermaid svg .node.xmr-node-pending ellipse,
+body .xmr-shell .mermaid svg .node.xmr-node-pending > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pending rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pending polygon,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pending circle,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pending ellipse,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-pending > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pending rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pending polygon,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pending circle,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pending ellipse,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-pending > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 1.1px);
+  transition-duration: 60ms;
 }
 
-.mermaid svg .pele-node.xmr-node-hover,
-.mermaid svg .node.xmr-node-hover {
+body .xmr-shell .mermaid svg .pele-node.xmr-node-hover,
+body .xmr-shell .mermaid svg .node.xmr-node-hover,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-hover,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-hover {
   filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--xmr-accent-primary-border, #0f6e56) 22%, transparent));
 }
 
-.mermaid svg .pele-node.xmr-node-hover rect:not(.xmr-sticky-strip),
-.mermaid svg .pele-node.xmr-node-hover polygon,
-.mermaid svg .pele-node.xmr-node-hover circle,
-.mermaid svg .pele-node.xmr-node-hover ellipse,
-.mermaid svg .pele-node.xmr-node-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .node.xmr-node-hover rect:not(.xmr-sticky-strip),
-.mermaid svg .node.xmr-node-hover polygon,
-.mermaid svg .node.xmr-node-hover circle,
-.mermaid svg .node.xmr-node-hover ellipse,
-.mermaid svg .node.xmr-node-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-primary-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px) !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-node-hover rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .pele-node.xmr-node-hover polygon,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-hover circle,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-hover ellipse,
+body .xmr-shell .mermaid svg .pele-node.xmr-node-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .node.xmr-node-hover rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .node.xmr-node-hover polygon,
+body .xmr-shell .mermaid svg .node.xmr-node-hover circle,
+body .xmr-shell .mermaid svg .node.xmr-node-hover ellipse,
+body .xmr-shell .mermaid svg .node.xmr-node-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-hover rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-hover polygon,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-hover circle,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-hover ellipse,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-node-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-hover rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-hover polygon,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-hover circle,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-hover ellipse,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-node-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px);
 }
 
-.mermaid svg .pele-node.xmr-endpoint-hover rect:not(.xmr-sticky-strip),
-.mermaid svg .pele-node.xmr-endpoint-hover polygon,
-.mermaid svg .pele-node.xmr-endpoint-hover circle,
-.mermaid svg .pele-node.xmr-endpoint-hover ellipse,
-.mermaid svg .pele-node.xmr-endpoint-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .node.xmr-endpoint-hover rect:not(.xmr-sticky-strip),
-.mermaid svg .node.xmr-endpoint-hover polygon,
-.mermaid svg .node.xmr-endpoint-hover circle,
-.mermaid svg .node.xmr-endpoint-hover ellipse,
-.mermaid svg .node.xmr-endpoint-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 1px) !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-endpoint-hover rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .pele-node.xmr-endpoint-hover polygon,
+body .xmr-shell .mermaid svg .pele-node.xmr-endpoint-hover circle,
+body .xmr-shell .mermaid svg .pele-node.xmr-endpoint-hover ellipse,
+body .xmr-shell .mermaid svg .pele-node.xmr-endpoint-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .node.xmr-endpoint-hover rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .node.xmr-endpoint-hover polygon,
+body .xmr-shell .mermaid svg .node.xmr-endpoint-hover circle,
+body .xmr-shell .mermaid svg .node.xmr-endpoint-hover ellipse,
+body .xmr-shell .mermaid svg .node.xmr-endpoint-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-endpoint-hover rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-endpoint-hover polygon,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-endpoint-hover circle,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-endpoint-hover ellipse,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-endpoint-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-endpoint-hover rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-endpoint-hover polygon,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-endpoint-hover circle,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-endpoint-hover ellipse,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-endpoint-hover > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 1px);
 }
 
 /* Calm node hover preview (no whole-graph dimming) */
-.mermaid svg .pele-node.xmr-hover-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-upstream polygon:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-upstream circle:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-upstream ellipse:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
-.mermaid svg .node.xmr-hover-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg .node.xmr-hover-upstream polygon:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-upstream circle:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-upstream ellipse:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
-  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 26%, var(--xmr-node-bg, #f1efe8)) !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
+  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 26%, var(--xmr-node-bg, #f1efe8));
 }
 
-.mermaid svg .pele-node.xmr-hover-upstream rect:not(.xmr-sticky-strip),
-.mermaid svg .pele-node.xmr-hover-upstream polygon,
-.mermaid svg .pele-node.xmr-hover-upstream circle,
-.mermaid svg .pele-node.xmr-hover-upstream ellipse,
-.mermaid svg .pele-node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .node.xmr-hover-upstream rect:not(.xmr-sticky-strip),
-.mermaid svg .node.xmr-hover-upstream polygon,
-.mermaid svg .node.xmr-hover-upstream circle,
-.mermaid svg .node.xmr-hover-upstream ellipse,
-.mermaid svg .node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .pele-cluster.xmr-hover-upstream rect,
-.mermaid svg .cluster.xmr-hover-upstream rect {
-  stroke: var(--xmr-accent-primary-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.7px) !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream polygon,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream circle,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream ellipse,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream polygon,
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream circle,
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream ellipse,
+body .xmr-shell .mermaid svg .node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .pele-cluster.xmr-hover-upstream rect,
+body .xmr-shell .mermaid svg .cluster.xmr-hover-upstream rect,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream polygon,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream circle,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream ellipse,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream polygon,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream circle,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream ellipse,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-cluster.xmr-hover-upstream rect,
+body .xmr-fullscreen-shell .mermaid svg .cluster.xmr-hover-upstream rect {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.7px);
 }
 
-.mermaid svg .pele-node.xmr-hover-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-downstream polygon:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-downstream circle:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-downstream ellipse:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
-.mermaid svg .node.xmr-hover-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg .node.xmr-hover-downstream polygon:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-downstream circle:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-downstream ellipse:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
-  fill: color-mix(in srgb, var(--xmr-accent-decision-bg, #faeeda) 28%, var(--xmr-node-bg, #f1efe8)) !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
+  fill: color-mix(in srgb, var(--xmr-accent-decision-bg, #faeeda) 28%, var(--xmr-node-bg, #f1efe8));
 }
 
-.mermaid svg .pele-node.xmr-hover-downstream rect:not(.xmr-sticky-strip),
-.mermaid svg .pele-node.xmr-hover-downstream polygon,
-.mermaid svg .pele-node.xmr-hover-downstream circle,
-.mermaid svg .pele-node.xmr-hover-downstream ellipse,
-.mermaid svg .pele-node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .node.xmr-hover-downstream rect:not(.xmr-sticky-strip),
-.mermaid svg .node.xmr-hover-downstream polygon,
-.mermaid svg .node.xmr-hover-downstream circle,
-.mermaid svg .node.xmr-hover-downstream ellipse,
-.mermaid svg .node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .pele-cluster.xmr-hover-downstream rect,
-.mermaid svg .cluster.xmr-hover-downstream rect {
-  stroke: var(--xmr-accent-decision-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.7px) !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream polygon,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream circle,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream ellipse,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream polygon,
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream circle,
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream ellipse,
+body .xmr-shell .mermaid svg .node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .pele-cluster.xmr-hover-downstream rect,
+body .xmr-shell .mermaid svg .cluster.xmr-hover-downstream rect,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream polygon,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream circle,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream ellipse,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream polygon,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream circle,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream ellipse,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-cluster.xmr-hover-downstream rect,
+body .xmr-fullscreen-shell .mermaid svg .cluster.xmr-hover-downstream rect {
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.7px);
 }
 
-.mermaid svg .pele-node.xmr-hover-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-both polygon:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-both circle:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-both ellipse:not([style*="fill"]),
-.mermaid svg .pele-node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
-.mermaid svg .node.xmr-hover-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg .node.xmr-hover-both polygon:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-both circle:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-both ellipse:not([style*="fill"]),
-.mermaid svg .node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
-  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 26%, var(--xmr-accent-decision-bg, #faeeda)) !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-both polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-both circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-both ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg .node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
+  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 26%, var(--xmr-accent-decision-bg, #faeeda));
 }
 
-.mermaid svg .pele-node.xmr-hover-both rect:not(.xmr-sticky-strip),
-.mermaid svg .pele-node.xmr-hover-both polygon,
-.mermaid svg .pele-node.xmr-hover-both circle,
-.mermaid svg .pele-node.xmr-hover-both ellipse,
-.mermaid svg .pele-node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .node.xmr-hover-both rect:not(.xmr-sticky-strip),
-.mermaid svg .node.xmr-hover-both polygon,
-.mermaid svg .node.xmr-hover-both circle,
-.mermaid svg .node.xmr-hover-both ellipse,
-.mermaid svg .node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg .pele-cluster.xmr-hover-both rect,
-.mermaid svg .cluster.xmr-hover-both rect {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.7px) !important;
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both polygon,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both circle,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both ellipse,
+body .xmr-shell .mermaid svg .pele-node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .node.xmr-hover-both rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg .node.xmr-hover-both polygon,
+body .xmr-shell .mermaid svg .node.xmr-hover-both circle,
+body .xmr-shell .mermaid svg .node.xmr-hover-both ellipse,
+body .xmr-shell .mermaid svg .node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .pele-cluster.xmr-hover-both rect,
+body .xmr-shell .mermaid svg .cluster.xmr-hover-both rect,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both polygon,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both circle,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both ellipse,
+body .xmr-fullscreen-shell .mermaid svg .pele-node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both polygon,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both circle,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both ellipse,
+body .xmr-fullscreen-shell .mermaid svg .node.xmr-hover-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-cluster.xmr-hover-both rect,
+body .xmr-fullscreen-shell .mermaid svg .cluster.xmr-hover-both rect {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.7px);
 }
 
-.mermaid svg .pele-edge.xmr-hover-upstream path:not(.pele-marker):not(.xmr-edge-hit-target),
-.mermaid svg .edgePath.xmr-hover-upstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg path.xmr-hover-upstream:not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-primary-border) !important;
-  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px) !important;
+body .xmr-shell .mermaid svg .pele-edge.xmr-hover-upstream path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .edgePath.xmr-hover-upstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg path.xmr-hover-upstream:not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-edge.xmr-hover-upstream path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .edgePath.xmr-hover-upstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg path.xmr-hover-upstream:not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px);
 }
 
-.mermaid svg .pele-edge.xmr-hover-upstream .pele-marker,
-.mermaid svg .edgePath.xmr-hover-upstream .arrowMarkerPath {
-  fill: var(--xmr-accent-primary-border) !important;
-  stroke: var(--xmr-accent-primary-border) !important;
+body .xmr-shell .mermaid svg .pele-edge.xmr-hover-upstream .pele-marker,
+body .xmr-shell .mermaid svg .edgePath.xmr-hover-upstream .arrowMarkerPath,
+body .xmr-fullscreen-shell .mermaid svg .pele-edge.xmr-hover-upstream .pele-marker,
+body .xmr-fullscreen-shell .mermaid svg .edgePath.xmr-hover-upstream .arrowMarkerPath {
+  fill: var(--xmr-accent-primary-border);
+  stroke: var(--xmr-accent-primary-border);
 }
 
-.mermaid svg .pele-edge.xmr-hover-downstream path:not(.pele-marker):not(.xmr-edge-hit-target),
-.mermaid svg .edgePath.xmr-hover-downstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg path.xmr-hover-downstream:not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-decision-border) !important;
-  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px) !important;
+body .xmr-shell .mermaid svg .pele-edge.xmr-hover-downstream path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .edgePath.xmr-hover-downstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg path.xmr-hover-downstream:not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-edge.xmr-hover-downstream path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .edgePath.xmr-hover-downstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg path.xmr-hover-downstream:not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px);
 }
 
-.mermaid svg .pele-edge.xmr-hover-downstream .pele-marker,
-.mermaid svg .edgePath.xmr-hover-downstream .arrowMarkerPath {
-  fill: var(--xmr-accent-decision-border) !important;
-  stroke: var(--xmr-accent-decision-border) !important;
+body .xmr-shell .mermaid svg .pele-edge.xmr-hover-downstream .pele-marker,
+body .xmr-shell .mermaid svg .edgePath.xmr-hover-downstream .arrowMarkerPath,
+body .xmr-fullscreen-shell .mermaid svg .pele-edge.xmr-hover-downstream .pele-marker,
+body .xmr-fullscreen-shell .mermaid svg .edgePath.xmr-hover-downstream .arrowMarkerPath {
+  fill: var(--xmr-accent-decision-border);
+  stroke: var(--xmr-accent-decision-border);
 }
 
-.mermaid svg .pele-edge.xmr-hover-both path:not(.pele-marker):not(.xmr-edge-hit-target),
-.mermaid svg .edgePath.xmr-hover-both path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg path.xmr-hover-both:not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px) !important;
+body .xmr-shell .mermaid svg .pele-edge.xmr-hover-both path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .edgePath.xmr-hover-both path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg path.xmr-hover-both:not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-edge.xmr-hover-both path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .edgePath.xmr-hover-both path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg path.xmr-hover-both:not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px);
 }
 
-.mermaid svg .pele-edge.xmr-hover-both .pele-marker,
-.mermaid svg .edgePath.xmr-hover-both .arrowMarkerPath {
-  fill: var(--xmr-accent-focus-border) !important;
-  stroke: var(--xmr-accent-focus-border) !important;
+body .xmr-shell .mermaid svg .pele-edge.xmr-hover-both .pele-marker,
+body .xmr-shell .mermaid svg .edgePath.xmr-hover-both .arrowMarkerPath,
+body .xmr-fullscreen-shell .mermaid svg .pele-edge.xmr-hover-both .pele-marker,
+body .xmr-fullscreen-shell .mermaid svg .edgePath.xmr-hover-both .arrowMarkerPath {
+  fill: var(--xmr-accent-focus-border);
+  stroke: var(--xmr-accent-focus-border);
 }
 
-.mermaid svg .pele-edge.xmr-edge-hover path:not(.pele-marker):not(.xmr-edge-hit-target),
-.mermaid svg .edgePath.xmr-edge-hover path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg path.xmr-edge-hover:not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-primary-border) !important;
-  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 1.1px) !important;
+body .xmr-shell .mermaid svg .pele-edge.xmr-edge-hover path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg .edgePath.xmr-edge-hover path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg path.xmr-edge-hover:not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .pele-edge.xmr-edge-hover path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg .edgePath.xmr-edge-hover path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg path.xmr-edge-hover:not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 1.1px);
 }
 
-.mermaid svg .pele-edge.xmr-edge-hover .pele-marker,
-.mermaid svg .edgePath.xmr-edge-hover .arrowMarkerPath {
-  fill: var(--xmr-accent-primary-border) !important;
-  stroke: var(--xmr-accent-primary-border) !important;
+body .xmr-shell .mermaid svg .pele-edge.xmr-edge-hover .pele-marker,
+body .xmr-shell .mermaid svg .edgePath.xmr-edge-hover .arrowMarkerPath,
+body .xmr-fullscreen-shell .mermaid svg .pele-edge.xmr-edge-hover .pele-marker,
+body .xmr-fullscreen-shell .mermaid svg .edgePath.xmr-edge-hover .arrowMarkerPath {
+  fill: var(--xmr-accent-primary-border);
+  stroke: var(--xmr-accent-primary-border);
 }
 
-/* Click-to-lock topology focus (3-color + 2-hop depth layering) */
-.mermaid svg.xmr-focus-active .xmr-focus-dimmed {
-  opacity: 0.22 !important;
+/* Click-to-lock topology focus */
+body .xmr-shell .mermaid svg.xmr-focus-active .xmr-focus-dimmed,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .xmr-focus-dimmed {
+  opacity: 0.22;
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self,
-.mermaid svg.xmr-focus-active .node.xmr-focus-self {
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self {
   filter: drop-shadow(0 3px 10px color-mix(in srgb, var(--xmr-accent-focus-border, #534ab7) 26%, transparent));
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self polygon:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self circle:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self ellipse:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-self rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-self polygon:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-self circle:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-self ellipse:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
-  fill: color-mix(in srgb, var(--xmr-accent-focus-bg, #eeedfe) 52%, var(--xmr-node-bg, #f1efe8)) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
+  fill: color-mix(in srgb, var(--xmr-accent-focus-bg, #eeedfe) 52%, var(--xmr-node-bg, #f1efe8));
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self rect:not(.xmr-sticky-strip),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self polygon,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self circle,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self ellipse,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active .node.xmr-focus-self rect:not(.xmr-sticky-strip),
-.mermaid svg.xmr-focus-active .node.xmr-focus-self polygon,
-.mermaid svg.xmr-focus-active .node.xmr-focus-self circle,
-.mermaid svg.xmr-focus-active .node.xmr-focus-self ellipse,
-.mermaid svg.xmr-focus-active .node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 1.4px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self polygon,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self circle,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self ellipse,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self polygon,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self circle,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self ellipse,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self polygon,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self circle,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self ellipse,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self polygon,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self circle,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self ellipse,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-self > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 1.4px);
 }
 
-.mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-self rect,
-.mermaid svg.xmr-focus-active .cluster.xmr-focus-self rect {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-cluster-stroke-width, 1px) + 0.8px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-self rect,
+body .xmr-shell .mermaid svg.xmr-focus-active .cluster.xmr-focus-self rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-self rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .cluster.xmr-focus-self rect {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-cluster-stroke-width, 1px) + 0.8px);
 }
 
-.mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-upstream rect,
-.mermaid svg.xmr-focus-active .cluster.xmr-focus-upstream rect {
-  stroke: var(--xmr-accent-primary-border) !important;
-  stroke-width: calc(var(--xmr-cluster-stroke-width, 1px) + 0.7px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-upstream rect,
+body .xmr-shell .mermaid svg.xmr-focus-active .cluster.xmr-focus-upstream rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-upstream rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .cluster.xmr-focus-upstream rect {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-cluster-stroke-width, 1px) + 0.7px);
 }
 
-.mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-downstream rect,
-.mermaid svg.xmr-focus-active .cluster.xmr-focus-downstream rect {
-  stroke: var(--xmr-accent-decision-border) !important;
-  stroke-width: calc(var(--xmr-cluster-stroke-width, 1px) + 0.7px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-downstream rect,
+body .xmr-shell .mermaid svg.xmr-focus-active .cluster.xmr-focus-downstream rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-downstream rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .cluster.xmr-focus-downstream rect {
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: calc(var(--xmr-cluster-stroke-width, 1px) + 0.7px);
 }
 
-.mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-both rect,
-.mermaid svg.xmr-focus-active .cluster.xmr-focus-both rect {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-cluster-stroke-width, 1px) + 0.7px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-both rect,
+body .xmr-shell .mermaid svg.xmr-focus-active .cluster.xmr-focus-both rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-cluster.xmr-focus-both rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .cluster.xmr-focus-both rect {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-cluster-stroke-width, 1px) + 0.7px);
 }
 
-/* Upstream (1-hop default) */
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream,
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream {
+/* Upstream (1-hop) */
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream {
   filter: drop-shadow(0 2px 7px color-mix(in srgb, var(--xmr-accent-primary-border, #0f6e56) 20%, transparent));
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream polygon:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream circle:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream ellipse:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream polygon:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream circle:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream ellipse:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
-  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 42%, var(--xmr-node-bg, #f1efe8)) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
+  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 42%, var(--xmr-node-bg, #f1efe8));
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream rect:not(.xmr-sticky-strip),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream polygon,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream circle,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream ellipse,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream rect:not(.xmr-sticky-strip),
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream polygon,
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream circle,
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream ellipse,
-.mermaid svg.xmr-focus-active .node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-primary-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream polygon,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream circle,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream ellipse,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream polygon,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream circle,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream ellipse,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream polygon,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream circle,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream ellipse,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream polygon,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream circle,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream ellipse,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-upstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px);
 }
 
-/* Downstream (1-hop default, warm amber) */
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream,
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream {
+/* Downstream (1-hop, warm amber) */
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream {
   filter: drop-shadow(0 2px 7px color-mix(in srgb, var(--xmr-accent-decision-border, #854f0b) 20%, transparent));
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream polygon:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream circle:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream ellipse:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream circle:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream ellipse:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
-  fill: color-mix(in srgb, var(--xmr-accent-decision-bg, #faeeda) 44%, var(--xmr-node-bg, #f1efe8)) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
+  fill: color-mix(in srgb, var(--xmr-accent-decision-bg, #faeeda) 44%, var(--xmr-node-bg, #f1efe8));
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream rect:not(.xmr-sticky-strip),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream polygon,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream circle,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream ellipse,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip),
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon,
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream circle,
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream ellipse,
-.mermaid svg.xmr-focus-active .node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-decision-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream polygon,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream circle,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream ellipse,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream circle,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream ellipse,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream polygon,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream circle,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream ellipse,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream circle,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream ellipse,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-downstream > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px);
 }
 
 /* Bidirectional / cyclic node (both upstream & downstream) */
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both,
-.mermaid svg.xmr-focus-active .node.xmr-focus-both {
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both {
   filter: drop-shadow(0 2px 7px color-mix(in srgb, var(--xmr-accent-focus-border, #534ab7) 20%, transparent));
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both polygon:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both circle:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both ellipse:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-both polygon:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-both circle:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-both ellipse:not([style*="fill"]),
-.mermaid svg.xmr-focus-active .node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
-  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 26%, var(--xmr-accent-decision-bg, #faeeda)) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both polygon:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both circle:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both ellipse:not([style*="fill"]),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both polygon:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both circle:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both ellipse:not([style*="fill"]),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([style*="fill"]) {
+  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 26%, var(--xmr-accent-decision-bg, #faeeda));
 }
 
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both rect:not(.xmr-sticky-strip),
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both polygon,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both circle,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both ellipse,
-.mermaid svg.xmr-focus-active .pele-node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active .node.xmr-focus-both rect:not(.xmr-sticky-strip),
-.mermaid svg.xmr-focus-active .node.xmr-focus-both polygon,
-.mermaid svg.xmr-focus-active .node.xmr-focus-both circle,
-.mermaid svg.xmr-focus-active .node.xmr-focus-both ellipse,
-.mermaid svg.xmr-focus-active .node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both polygon,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both circle,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both ellipse,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both rect:not(.xmr-sticky-strip),
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both polygon,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both circle,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both ellipse,
+body .xmr-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both polygon,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both circle,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both ellipse,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both polygon,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both circle,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both ellipse,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .node.xmr-focus-both > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px);
   stroke-dasharray: 6 2;
 }
 
 /* Focus edges & markers */
-.mermaid svg.xmr-focus-active .pele-edge.xmr-focus-upstream path:not(.pele-marker):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active .edgePath.xmr-focus-upstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active path.xmr-focus-upstream:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-primary-border) !important;
-  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-upstream path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-upstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active path.xmr-focus-upstream:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-upstream path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-upstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active path.xmr-focus-upstream:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px);
 }
 
-.mermaid svg.xmr-focus-active .pele-edge.xmr-focus-upstream .pele-marker,
-.mermaid svg.xmr-focus-active .edgePath.xmr-focus-upstream .arrowMarkerPath {
-  fill: var(--xmr-accent-primary-border) !important;
-  stroke: var(--xmr-accent-primary-border) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-upstream .pele-marker,
+body .xmr-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-upstream .arrowMarkerPath,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-upstream .pele-marker,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-upstream .arrowMarkerPath {
+  fill: var(--xmr-accent-primary-border);
+  stroke: var(--xmr-accent-primary-border);
 }
 
-.mermaid svg.xmr-focus-active .pele-edge.xmr-focus-downstream path:not(.pele-marker):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active .edgePath.xmr-focus-downstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active path.xmr-focus-downstream:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-decision-border) !important;
-  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-downstream path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-downstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active path.xmr-focus-downstream:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-downstream path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-downstream path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active path.xmr-focus-downstream:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px);
 }
 
-.mermaid svg.xmr-focus-active .pele-edge.xmr-focus-downstream .pele-marker,
-.mermaid svg.xmr-focus-active .edgePath.xmr-focus-downstream .arrowMarkerPath {
-  fill: var(--xmr-accent-decision-border) !important;
-  stroke: var(--xmr-accent-decision-border) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-downstream .pele-marker,
+body .xmr-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-downstream .arrowMarkerPath,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-downstream .pele-marker,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-downstream .arrowMarkerPath {
+  fill: var(--xmr-accent-decision-border);
+  stroke: var(--xmr-accent-decision-border);
 }
 
-.mermaid svg.xmr-focus-active .pele-edge.xmr-focus-both path:not(.pele-marker):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active .edgePath.xmr-focus-both path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active path.xmr-focus-both:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-focus-border) !important;
-  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-both path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-both path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active path.xmr-focus-both:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-both path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-both path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active path.xmr-focus-both:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-focus-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px);
 }
 
-.mermaid svg.xmr-focus-active .pele-edge.xmr-focus-both .pele-marker,
-.mermaid svg.xmr-focus-active .edgePath.xmr-focus-both .arrowMarkerPath {
-  fill: var(--xmr-accent-focus-border) !important;
-  stroke: var(--xmr-accent-focus-border) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-both .pele-marker,
+body .xmr-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-both .arrowMarkerPath,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-both .pele-marker,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-both .arrowMarkerPath {
+  fill: var(--xmr-accent-focus-border);
+  stroke: var(--xmr-accent-focus-border);
 }
 
-.mermaid svg.xmr-focus-active .pele-edge.xmr-focus-cross path:not(.pele-marker):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active .edgePath.xmr-focus-cross path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-.mermaid svg.xmr-focus-active path.xmr-focus-cross:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
-  stroke: var(--xmr-accent-decision-border) !important;
-  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-cross path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-cross path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-shell .mermaid svg.xmr-focus-active path.xmr-focus-cross:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-cross path:not(.pele-marker):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-cross path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active path.xmr-focus-cross:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px);
 }
 
-.mermaid svg.xmr-focus-active .pele-edge.xmr-focus-cross .pele-marker,
-.mermaid svg.xmr-focus-active .edgePath.xmr-focus-cross .arrowMarkerPath {
-  fill: var(--xmr-accent-decision-border) !important;
-  stroke: var(--xmr-accent-decision-border) !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-cross .pele-marker,
+body .xmr-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-cross .arrowMarkerPath,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge.xmr-focus-cross .pele-marker,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgePath.xmr-focus-cross .arrowMarkerPath {
+  fill: var(--xmr-accent-decision-border);
+  stroke: var(--xmr-accent-decision-border);
 }
 
 /* Active edge label pill emphasis */
-.mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label rect,
-.mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label rect,
-.mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label .labelBkg {
-  fill: var(--xmr-edge-label-bg) !important;
-  stroke: color-mix(in srgb, var(--xmr-accent-focus-border, #534ab7) 35%, transparent) !important;
-  stroke-width: 1px !important;
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label rect,
+body .xmr-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label rect,
+body .xmr-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label .labelBkg,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label rect,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label .labelBkg {
+  fill: var(--xmr-edge-label-bg);
+  stroke: color-mix(in srgb, var(--xmr-accent-focus-border, #534ab7) 35%, transparent);
+  stroke-width: 1px;
 }
 
-.mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label text,
-.mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label span,
-.mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label span,
-.mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label p {
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label text,
+body .xmr-shell .mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label span,
+body .xmr-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label span,
+body .xmr-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label p,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label text,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge-label.xmr-focus-edge-label span,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label span,
+body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label p {
   font-weight: 600;
-  color: var(--xmr-node-text, var(--xmr-edge-label-text)) !important;
-  fill: var(--xmr-node-text, var(--xmr-edge-label-text)) !important;
+  color: var(--xmr-node-text, var(--xmr-edge-label-text));
+  fill: var(--xmr-node-text, var(--xmr-edge-label-text));
 }
 
 /* Floating selection micro-bar */
@@ -1352,9 +1627,9 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
   transform: rotate(-135deg);
 }
 
-.xmr-selection-bar.is-offstage {
-  opacity: 0 !important;
-  pointer-events: none !important;
+body .xmr-selection-bar.is-offstage {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .xmr-selection-badge {
@@ -1475,32 +1750,32 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
 }
 
 /* Fullscreen modal */
-.modal.xmr-fullscreen-modal {
-  width: min(94vw, 1680px) !important;
-  max-width: 96vw !important;
-  height: 90vh !important;
-  max-height: 92vh !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  border-radius: 14px !important;
-  border: 1px solid var(--xmr-canvas-border, var(--background-modifier-border)) !important;
-  display: flex !important;
-  flex-direction: column !important;
+body .modal-container .modal.xmr-fullscreen-modal {
+  width: min(94vw, 1680px);
+  max-width: 96vw;
+  height: 90vh;
+  max-height: 92vh;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--xmr-canvas-border, var(--background-modifier-border));
+  display: flex;
+  flex-direction: column;
 }
 
-.modal.xmr-fullscreen-modal .modal-close-button,
-.modal.xmr-fullscreen-modal .modal-header {
-  display: none !important;
+body .modal-container .modal.xmr-fullscreen-modal .modal-close-button,
+body .modal-container .modal.xmr-fullscreen-modal .modal-header {
+  display: none;
 }
 
-.modal.xmr-fullscreen-modal .modal-content {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  height: 100% !important;
-  width: 100% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: hidden !important;
+body .modal-container .modal.xmr-fullscreen-modal .modal-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
 }
 
 .xmr-fullscreen-shell {
@@ -1661,16 +1936,23 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xmr-canvas.is-animating,
-  .xmr-toolbar,
-  .xmr-selection-bar,
-  .xmr-selection-bar.is-gliding,
-  .xmr-inline-editor,
-  .mermaid svg .pele-node,
-  .mermaid svg .node,
-  .mermaid svg .pele-edge,
-  .mermaid svg .edgePath {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  body .xmr-canvas.is-animating,
+  body .xmr-toolbar,
+  body .xmr-selection-bar,
+  body .xmr-selection-bar.is-gliding,
+  body .xmr-inline-editor,
+  body .mermaid svg .pele-node,
+  body .mermaid svg .node,
+  body .mermaid svg .pele-edge,
+  body .mermaid svg .edgePath,
+  body .xmr-motion-on .mermaid svg .xmr-flow-edge,
+  body .xmr-motion-on .mermaid svg .pele-edge path,
+  body .xmr-motion-on .mermaid svg .edgePaths path,
+  body .xmr-motion-on .mermaid svg .edgePath path,
+  body .xmr-motion-on .mermaid svg path.flowchart-link,
+  body .xmr-motion-on .mermaid svg path[data-edge="true"],
+  body .xmr-motion-on .mermaid svg.xmr-focus-active .xmr-edge-flowing {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
   }
 }

@@ -56,9 +56,10 @@ export function parseCustomPresetsJson(raw: string): CustomPresetsParseResult {
     return { presets: [], error: "Custom presets JSON must be an array of preset objects." };
   }
 
+  const items: unknown[] = parsed;
   const validPresets: ThemePreset[] = [];
-  for (let i = 0; i < parsed.length; i++) {
-    const item = parsed[i];
+  for (let i = 0; i < items.length; i++) {
+    const item: unknown = items[i];
     if (typeof item !== "object" || item === null) {
       return { presets: [], error: `Preset at index ${i} must be an object.` };
     }

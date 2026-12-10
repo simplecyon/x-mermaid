@@ -362,9 +362,10 @@ export class InteractionPlugin implements DiagramPlugin {
           targetBtn.setAttribute("aria-pressed", String(isActive));
         };
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+        const btn = container.createEl("button", {
+          cls: "xmr-toolbar-btn xmr-btn-icon-only",
+          attr: { type: "button" }
+        });
         btn.appendChild(createUiIcon("center"));
         syncFocusBtnUi(btn, Boolean(ctx.settings.focusCenterMode));
         btn.addEventListener("click", () => {
@@ -379,7 +380,6 @@ export class InteractionPlugin implements DiagramPlugin {
           }
         });
         state.focusModeBtnEl = btn;
-        container.appendChild(btn);
       }
     });
   }

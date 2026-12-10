@@ -113,13 +113,14 @@ export class InlineEditPlugin implements DiagramPlugin {
         }
 
         const resolvedNodeId = nodeId;
+        const activeDialect = dialect;
         this.openInlinePopover(
           ctx,
           req.element,
           "节点",
           resolvedNodeId,
           lookup.currentText ?? "",
-          (source, nextText) => dialect!.replaceNodeLabel(source, resolvedNodeId, nextText)
+          (source, nextText) => activeDialect.replaceNodeLabel(source, resolvedNodeId, nextText)
         );
         return;
       }
@@ -274,8 +275,10 @@ export class InlineEditPlugin implements DiagramPlugin {
     const rawTop = anchorRect.bottom - hostRect.top + 8;
     const clampedTop = Math.max(8, Math.min(rawTop, Math.max(8, hostRect.height - 140)));
 
-    popover.style.left = `${Math.round(clampedLeft)}px`;
-    popover.style.top = `${Math.round(clampedTop)}px`;
+    popover.setCssProps({
+      left: `${Math.round(clampedLeft)}px`,
+      top: `${Math.round(clampedTop)}px`
+    });
   }
 
   private openInlinePopover(
@@ -290,8 +293,7 @@ export class InlineEditPlugin implements DiagramPlugin {
     ctx.setInteractionMode("editing");
     ctx.hostEl.dispatchEvent(new CustomEvent("xmr:editing-start"));
 
-    const popover = document.createElement("div");
-    popover.className = "xmr-inline-editor";
+    const popover = ctx.hostEl.createDiv({ cls: "xmr-inline-editor" });
 
     const stopBubble = (evt: Event): void => {
       evt.stopPropagation();
@@ -303,42 +305,37 @@ export class InlineEditPlugin implements DiagramPlugin {
 
     this.repositionPopover(ctx, popover, anchorEl);
 
-    const header = document.createElement("div");
-    header.className = "xmr-inline-editor-header";
-    const typePill = document.createElement("span");
-    typePill.className = "xmr-inline-editor-pill";
-    typePill.textContent = targetTypeLabel;
-    const titleSpan = document.createElement("span");
-    titleSpan.className = "xmr-inline-editor-title";
-    titleSpan.textContent = headerTitle;
-    header.append(typePill, titleSpan);
+    const header = popover.createDiv({ cls: "xmr-inline-editor-header" });
+    header.createSpan({ cls: "xmr-inline-editor-pill", text: targetTypeLabel });
+    header.createSpan({ cls: "xmr-inline-editor-title", text: headerTitle });
 
-    const textarea = document.createElement("textarea");
-    textarea.className = "xmr-inline-editor-input";
-    textarea.rows = Math.min(5, Math.max(2, initialText.split("\n").length));
+    const textarea = popover.createEl("textarea", {
+      cls: "xmr-inline-editor-input",
+      attr: {
+        rows: String(Math.min(5, Math.max(2, initialText.split("\n").length)))
+      }
+    });
     textarea.value = initialText;
 
     const autoResize = (): void => {
-      textarea.style.height = "auto";
-      textarea.style.height = `${Math.min(180, Math.max(52, textarea.scrollHeight))}px`;
+      textarea.setCssStyles({ height: "auto" });
+      textarea.setCssStyles({ height: `${Math.min(180, Math.max(52, textarea.scrollHeight))}px` });
     };
 
-    const actions = document.createElement("div");
-    actions.className = "xmr-inline-editor-actions";
+    const actions = popover.createDiv({ cls: "xmr-inline-editor-actions" });
+    actions.createSpan({ cls: "xmr-inline-editor-hint", text: "Enter 保存 · Shift+Enter 换行" });
 
-    const hint = document.createElement("span");
-    hint.className = "xmr-inline-editor-hint";
-    hint.textContent = "Enter 保存 · Shift+Enter 换行";
+    const cancelBtn = actions.createEl("button", {
+      cls: "xmr-toolbar-btn",
+      text: "取消",
+      attr: { type: "button" }
+    });
 
-    const cancelBtn = document.createElement("button");
-    cancelBtn.type = "button";
-    cancelBtn.className = "xmr-toolbar-btn";
-    cancelBtn.textContent = "取消";
-
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "xmr-toolbar-btn xmr-btn-primary";
-    saveBtn.textContent = "保存";
+    const saveBtn = actions.createEl("button", {
+      cls: "xmr-toolbar-btn xmr-btn-primary",
+      text: "保存",
+      attr: { type: "button" }
+    });
     saveBtn.disabled = true;
 
     const syncSaveState = (): void => {
@@ -393,10 +390,6 @@ export class InlineEditPlugin implements DiagramPlugin {
         void commit();
       }
     });
-
-    actions.append(hint, cancelBtn, saveBtn);
-    popover.append(header, textarea, actions);
-    ctx.hostEl.appendChild(popover);
 
     let trackRaf: number | null = null;
     const onViewportTransform = (): void => {

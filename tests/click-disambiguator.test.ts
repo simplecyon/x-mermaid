@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ClickDisambiguator } from "../src/plugins/interaction/click-disambiguator.ts";
 
+(globalThis as unknown as { window?: typeof globalThis }).window ??= globalThis;
+
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

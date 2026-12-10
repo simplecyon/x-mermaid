@@ -6,7 +6,7 @@ export interface TapCallbacks {
 
 interface PendingTap {
   targetKey: string;
-  timerId: ReturnType<typeof setTimeout>;
+  timerId: number;
   callbacks: TapCallbacks;
 }
 
@@ -31,7 +31,7 @@ export class ClickDisambiguator {
   registerTap(targetKey: string, callbacks: TapCallbacks): "pending" | "double" {
     if (this.pending && this.pending.targetKey === targetKey) {
       const prev = this.pending;
-      clearTimeout(prev.timerId);
+      window.clearTimeout(prev.timerId);
       this.pending = null;
       callbacks.onDoubleDetected?.();
       return "double";
@@ -43,7 +43,7 @@ export class ClickDisambiguator {
 
     callbacks.onImmediateAck?.();
 
-    const timerId = setTimeout(() => {
+    const timerId = window.setTimeout(() => {
       if (!this.pending || this.pending.targetKey !== targetKey || this.pending.timerId !== timerId) {
         return;
       }
@@ -66,7 +66,7 @@ export class ClickDisambiguator {
    */
   cancel(): void {
     if (!this.pending) return;
-    clearTimeout(this.pending.timerId);
+    window.clearTimeout(this.pending.timerId);
     this.pending = null;
   }
 

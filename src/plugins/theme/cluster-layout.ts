@@ -24,9 +24,9 @@ export interface ClusterLabelPlanInput {
   measureWidth: (text: string, fontSize: number, tightenTracking: boolean) => number;
 }
 
-const TRAILING_STRIP_RE = /[\s：:，,、—\-·\/（(]+$/;
-const BREAK_AFTER_RE = /^[\s：:，,、；;）)】》\]—\-·\/|]$/;
-const BREAK_BEFORE_RE = /^[（(【\[《]$/;
+const TRAILING_STRIP_RE = /[\s：:，,、—\-·/（(]+$/;
+const BREAK_AFTER_RE = /^[\s：:，,、；;）)】》\]—\-·/|]$/;
+const BREAK_BEFORE_RE = /^[（(【[《]$/;
 
 function isWideCjkChar(code: number): boolean {
   return (

@@ -66,12 +66,14 @@ export class FullscreenDiagramModal extends Modal {
     this.shellEl = shell;
 
     // Copy --xmr-* CSS variables cleanly without breakout layout offsets
+    const cssVars: Record<string, string> = {};
     for (let i = 0; i < this.ctx.hostEl.style.length; i++) {
       const prop = this.ctx.hostEl.style[i];
       if (prop.startsWith("--xmr-")) {
-        shell.style.setProperty(prop, this.ctx.hostEl.style.getPropertyValue(prop));
+        cssVars[prop] = this.ctx.hostEl.style.getPropertyValue(prop);
       }
     }
+    shell.setCssProps(cssVars);
     if (this.ctx.hostEl.dataset.xmrPattern) {
       shell.dataset.xmrPattern = this.ctx.hostEl.dataset.xmrPattern;
     }
@@ -122,9 +124,11 @@ export class FullscreenDiagramModal extends Modal {
     const clonedSvg = this.ctx.svgEl.cloneNode(true) as SVGSVGElement;
     clonedSvg.setAttribute("width", String(this.ctx.metrics.width));
     clonedSvg.setAttribute("height", String(this.ctx.metrics.height));
-    clonedSvg.style.width = `${this.ctx.metrics.width}px`;
-    clonedSvg.style.height = `${this.ctx.metrics.height}px`;
-    clonedSvg.style.maxWidth = "none";
+    clonedSvg.classList.add("xmr-svg-canvas");
+    clonedSvg.setCssProps({
+      width: `${this.ctx.metrics.width}px`,
+      height: `${this.ctx.metrics.height}px`
+    });
     clonedSvg.classList.remove("xmr-focus-active");
     clonedSvg
       .querySelectorAll(
@@ -687,7 +691,9 @@ export class FullscreenDiagramModal extends Modal {
 
   private applyTransform(): void {
     if (this.canvasEl) {
-      this.canvasEl.style.transform = `translate(${Math.round(this.panX)}px, ${Math.round(this.panY)}px) scale(${this.zoom})`;
+      this.canvasEl.setCssProps({
+        transform: `translate(${Math.round(this.panX)}px, ${Math.round(this.panY)}px) scale(${this.zoom})`
+      });
     }
     if (this.zoomBtn) {
       this.zoomBtn.textContent = `${Math.round(this.zoom * 100)}%`;

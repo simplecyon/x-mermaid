@@ -30,13 +30,11 @@ export class SelectionBarController {
 
     if (!isReused) {
       ctx.hostEl.querySelector(".xmr-selection-bar")?.remove();
-      const bar = document.createElement("div");
-      bar.className = "xmr-selection-bar";
+      const bar = ctx.hostEl.createDiv({ cls: "xmr-selection-bar" });
       const stopBubble = (evt: Event): void => evt.stopPropagation();
       bar.addEventListener("mousedown", stopBubble);
       bar.addEventListener("click", stopBubble);
       bar.addEventListener("dblclick", stopBubble);
-      ctx.hostEl.appendChild(bar);
       this.barEl = bar;
     }
 
@@ -52,53 +50,53 @@ export class SelectionBarController {
 
     // 1. Summary badge (for clusters)
     if (model.badge) {
-      const badgeGroup = document.createElement("span");
-      badgeGroup.className = "xmr-selection-badge";
-      badgeGroup.textContent = model.badge;
-      bar.appendChild(badgeGroup);
-
-      const divider = document.createElement("span");
-      divider.className = "xmr-selection-divider";
-      bar.appendChild(divider);
+      bar.createSpan({ cls: "xmr-selection-badge", text: model.badge });
+      bar.createSpan({ cls: "xmr-selection-divider" });
     }
 
     // 2. Global focus center mode toggle
     if (model.onCenterTarget) {
-      const centerBtn = document.createElement("button");
-      centerBtn.type = "button";
-      centerBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
-      centerBtn.appendChild(createUiIcon("center", 12));
       const active = Boolean(model.focusCenterActive);
       const centerLabel = active ? "居中聚焦：开" : "居中聚焦：关";
-      centerBtn.classList.toggle("is-active", active);
-      centerBtn.title = centerLabel;
-      centerBtn.setAttribute("aria-label", centerLabel);
-      centerBtn.setAttribute("aria-pressed", String(active));
+      const centerBtn = bar.createEl("button", {
+        cls: `xmr-toolbar-btn xmr-btn-icon-only${active ? " is-active" : ""}`,
+        attr: {
+          type: "button",
+          title: centerLabel,
+          "aria-label": centerLabel,
+          "aria-pressed": String(active)
+        }
+      });
+      centerBtn.appendChild(createUiIcon("center", 12));
       centerBtn.addEventListener("click", model.onCenterTarget);
       this.centerBtnEl = centerBtn;
-      bar.appendChild(centerBtn);
     }
 
     // 3. Edit button (omitted in read-only views such as fullscreen modal)
     if (model.onEdit) {
       const editLabel = model.editLabel ?? "编辑";
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
-      editBtn.title = `${editLabel} (E / Enter)`;
-      editBtn.setAttribute("aria-label", editLabel);
+      const editBtn = bar.createEl("button", {
+        cls: "xmr-toolbar-btn xmr-btn-icon-only",
+        attr: {
+          type: "button",
+          title: `${editLabel} (E / Enter)`,
+          "aria-label": editLabel
+        }
+      });
       editBtn.appendChild(createUiIcon("edit", 12));
       editBtn.addEventListener("click", model.onEdit);
-      bar.appendChild(editBtn);
     }
 
     // 4. Copy button
-    const copyBtn = document.createElement("button");
-    copyBtn.type = "button";
-    copyBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+    const copyBtn = bar.createEl("button", {
+      cls: "xmr-toolbar-btn xmr-btn-icon-only",
+      attr: {
+        type: "button",
+        title: "复制",
+        "aria-label": "复制"
+      }
+    });
     let copyIcon = createUiIcon("copy", 12);
-    copyBtn.title = "复制";
-    copyBtn.setAttribute("aria-label", "复制");
     copyBtn.appendChild(copyIcon);
     copyBtn.addEventListener("click", () => {
       if (navigator.clipboard?.writeText) {
@@ -121,17 +119,18 @@ export class SelectionBarController {
         });
       }
     });
-    bar.appendChild(copyBtn);
 
     // 5. Close button
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+    const closeBtn = bar.createEl("button", {
+      cls: "xmr-toolbar-btn xmr-btn-icon-only",
+      attr: {
+        type: "button",
+        title: "取消选中 (Esc)",
+        "aria-label": "取消选中"
+      }
+    });
     closeBtn.appendChild(createUiIcon("close", 12));
-    closeBtn.title = "取消选中 (Esc)";
-    closeBtn.setAttribute("aria-label", "取消选中");
     closeBtn.addEventListener("click", model.onClose);
-    bar.appendChild(closeBtn);
 
     this.positionBar(ctx, bar, targetEl);
   }
@@ -192,9 +191,11 @@ export class SelectionBarController {
     if (pos.offstage) return;
 
     bar.dataset.placement = pos.placement;
-    bar.style.left = `${pos.left}px`;
-    bar.style.top = `${pos.top}px`;
-    bar.style.setProperty("--xmr-caret-x", `${pos.caretX}px`);
+    bar.setCssProps({
+      left: `${pos.left}px`,
+      top: `${pos.top}px`,
+      "--xmr-caret-x": `${pos.caretX}px`
+    });
   }
 
   private triggerGlide(bar: HTMLElement): void {

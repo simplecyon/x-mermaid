@@ -64,7 +64,7 @@ export function formatFlowchartLabel(newText: string, wasQuoted: boolean): strin
   const needsQuotes =
     wasQuoted ||
     normalized.includes("<br/>") ||
-    /[\[\](){}"<>:;|#]/.test(normalized) ||
+    /[[\](){}"<>:;|#]/.test(normalized) ||
     normalized !== normalized.trim();
 
   if (!needsQuotes) {
@@ -403,7 +403,7 @@ export function replaceSubgraphTitle(
   const normalized = newTitle.replace(/\r\n/g, "\n").replace(/\n/g, "<br/>");
   const formatted = match.bracketed
     ? formatFlowchartLabel(newTitle, match.wasQuoted)
-    : match.wasQuoted || normalized.includes("<br/>") || /[\[\](){}"<>:;|#]/.test(normalized)
+    : match.wasQuoted || normalized.includes("<br/>") || /[[\](){}"<>:;|#]/.test(normalized)
       ? `"${normalized.replace(/"/g, "#quot;")}"`
       : normalized;
 
@@ -580,7 +580,7 @@ export function replaceEdgeLabel(
   const needsQuotes =
     match.wasQuoted ||
     normalized.includes("<br/>") ||
-    /[|"\[\]{}<>]/.test(normalized);
+    /[|"[\]{}<>]/.test(normalized);
   const formatted = needsQuotes
     ? `"${normalized.replace(/"/g, "#quot;")}"`
     : normalized;

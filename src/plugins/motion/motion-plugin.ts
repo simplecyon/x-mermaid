@@ -53,9 +53,10 @@ export class MotionPlugin implements DiagramPlugin {
       id: "motion-toggle",
       order: 20,
       render: (container) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+        const btn = container.createEl("button", {
+          cls: "xmr-toolbar-btn xmr-btn-icon-only",
+          attr: { type: "button" }
+        });
         btn.appendChild(createUiIcon("flow"));
         this.applyMotionUi(ctx, resolveEffectiveMotionEnabled(ctx), btn);
 
@@ -72,7 +73,6 @@ export class MotionPlugin implements DiagramPlugin {
         });
 
         state.btnEl = btn;
-        container.appendChild(btn);
       }
     });
   }

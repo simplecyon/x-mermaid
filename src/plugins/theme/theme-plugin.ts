@@ -102,9 +102,7 @@ export class ThemePlugin implements DiagramPlugin {
     ctx.resolvedStyle = resolved;
 
     const vars = this.registry.toCssVariables(resolved);
-    for (const [key, value] of Object.entries(vars)) {
-      ctx.hostEl.style.setProperty(key, value);
-    }
+    ctx.hostEl.setCssProps(vars);
 
     ctx.hostEl.classList.add("xmr-theme-enabled");
     ctx.hostEl.dataset.xmrPreset = resolved.presetId;
@@ -123,19 +121,22 @@ export class ThemePlugin implements DiagramPlugin {
       id: "theme-preset",
       order: 10,
       render: (container) => {
-        const select = document.createElement("select");
-        select.className = "xmr-toolbar-select";
-        select.setAttribute("aria-label", "切换主题");
-        select.title = "切换主题";
+        const select = container.createEl("select", {
+          cls: "xmr-toolbar-select",
+          attr: {
+            title: "切换主题",
+            "aria-label": "切换主题"
+          }
+        });
 
         for (const preset of this.registry.listPresets()) {
-          const option = document.createElement("option");
-          option.value = preset.id;
-          option.textContent = preset.name;
+          const option = select.createEl("option", {
+            text: preset.name,
+            attr: { value: preset.id }
+          });
           if (preset.id === resolved.presetId) {
             option.selected = true;
           }
-          select.appendChild(option);
         }
 
         select.addEventListener("change", () => {
@@ -143,8 +144,6 @@ export class ThemePlugin implements DiagramPlugin {
           ctx.savePersistedState({ presetOverrideId: select.value });
           ctx.requestRefresh();
         });
-
-        container.appendChild(select);
       }
     });
   }
@@ -781,12 +780,8 @@ export class ThemePlugin implements DiagramPlugin {
       const baseFontSize = Number.isFinite(computedFs) && computedFs > 0 ? computedFs : 13;
 
       const measureWidth = (candidate: string, fontSize: number, tighten: boolean): number => {
-        textEl.style.fontSize = `${fontSize}px`;
-        if (tighten) {
-          textEl.style.setProperty("letter-spacing", "0.01em", "important");
-        } else {
-          textEl.style.removeProperty("letter-spacing");
-        }
+        textEl.setCssProps({ "font-size": `${fontSize}px` });
+        textEl.classList.toggle("xmr-cluster-title-tight", tighten);
         textEl.textContent = candidate;
         let len = 0;
         if (typeof textEl.getComputedTextLength === "function") {
@@ -821,12 +816,9 @@ export class ThemePlugin implements DiagramPlugin {
 
       textEl.setAttribute("text-anchor", plan.anchor);
       textEl.setAttribute("dominant-baseline", "central");
-      textEl.style.removeProperty("letter-spacing");
-      if (Math.abs(plan.fontSize - baseFontSize) > 0.05) {
-        textEl.style.fontSize = `${plan.fontSize}px`;
-      } else {
-        textEl.style.removeProperty("font-size");
-      }
+      textEl.setCssProps({
+        "font-size": Math.abs(plan.fontSize - baseFontSize) > 0.05 ? `${plan.fontSize}px` : ""
+      });
 
       textEl.classList.add("xmr-cluster-title");
       textEl.classList.toggle("xmr-cluster-title-tight", plan.tightenTracking);

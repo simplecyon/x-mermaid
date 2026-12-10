@@ -64,26 +64,22 @@ export class ViewportPlugin implements DiagramPlugin {
     state.layoutRetries = 0;
     state.lastLayout = layout;
 
-    ctx.breakoutEl.style.setProperty("width", `${layout.shellWidth}px`, "important");
-    ctx.breakoutEl.style.setProperty("max-width", "none", "important");
-    if (layout.offsetLeft !== 0) {
-      ctx.breakoutEl.style.setProperty("margin-left", `${layout.offsetLeft}px`, "important");
-    } else {
-      ctx.breakoutEl.style.removeProperty("margin-left");
-    }
-    if (ctx.breakoutEl !== ctx.hostEl) {
-      ctx.hostEl.style.setProperty("width", "100%", "important");
-      ctx.hostEl.style.setProperty("max-width", "none", "important");
-      ctx.hostEl.style.removeProperty("margin-left");
-    }
-    ctx.stageEl.style.height = `${layout.stageHeight}px`;
+    ctx.breakoutEl.classList.add("xmr-breakout-active");
+    ctx.breakoutEl.setCssProps({
+      "--xmr-breakout-width": `${layout.shellWidth}px`,
+      "--xmr-breakout-offset": `${layout.offsetLeft}px`
+    });
+    ctx.stageEl.setCssProps({
+      height: `${layout.stageHeight}px`
+    });
 
     ctx.svgEl.setAttribute("width", String(ctx.metrics.width));
     ctx.svgEl.setAttribute("height", String(ctx.metrics.height));
-    ctx.svgEl.style.width = `${ctx.metrics.width}px`;
-    ctx.svgEl.style.height = `${ctx.metrics.height}px`;
-    ctx.svgEl.style.maxWidth = "none";
-    ctx.svgEl.style.transform = "none";
+    ctx.svgEl.classList.add("xmr-svg-canvas");
+    ctx.svgEl.setCssProps({
+      width: `${ctx.metrics.width}px`,
+      height: `${ctx.metrics.height}px`
+    });
 
     if (!state.userAdjusted) {
       state.zoom = layout.initialScale;
@@ -310,21 +306,21 @@ export class ViewportPlugin implements DiagramPlugin {
   }
 
   onDestroy(ctx: DiagramContext): void {
-    ctx.breakoutEl.style.removeProperty("width");
-    ctx.breakoutEl.style.removeProperty("max-width");
-    ctx.breakoutEl.style.removeProperty("margin-left");
-    ctx.hostEl.style.removeProperty("width");
-    ctx.hostEl.style.removeProperty("max-width");
-    ctx.hostEl.style.removeProperty("margin-left");
-    ctx.stageEl.style.height = "";
+    ctx.breakoutEl.classList.remove("xmr-breakout-active");
+    ctx.breakoutEl.setCssProps({
+      "--xmr-breakout-width": "",
+      "--xmr-breakout-offset": ""
+    });
+    ctx.stageEl.setCssProps({ height: "" });
     ctx.stageEl.classList.remove("is-pannable", "is-panning", "has-overflow-left", "has-overflow-right");
     delete ctx.hostEl.dataset.xmrWheelLock;
     ctx.canvasEl.classList.remove("is-animating");
-    ctx.canvasEl.style.transform = "";
-    ctx.svgEl.style.width = "";
-    ctx.svgEl.style.height = "";
-    ctx.svgEl.style.maxWidth = "";
-    ctx.svgEl.style.transform = "";
+    ctx.canvasEl.setCssProps({ transform: "" });
+    ctx.svgEl.classList.remove("xmr-svg-canvas");
+    ctx.svgEl.setCssProps({
+      width: "",
+      height: ""
+    });
   }
 
   private ensureState(ctx: DiagramContext): ViewportState {
@@ -412,7 +408,9 @@ export class ViewportPlugin implements DiagramPlugin {
   }
 
   private applyTransform(ctx: DiagramContext, state: ViewportState): void {
-    ctx.canvasEl.style.transform = `translate(${Math.round(state.panX)}px, ${Math.round(state.panY)}px) scale(${state.zoom})`;
+    ctx.canvasEl.setCssProps({
+      transform: `translate(${Math.round(state.panX)}px, ${Math.round(state.panY)}px) scale(${state.zoom})`
+    });
     if (state.zoomLabelEl) {
       state.zoomLabelEl.textContent = `${Math.round(state.zoom * 100)}%`;
     }
@@ -453,23 +451,28 @@ export class ViewportPlugin implements DiagramPlugin {
       id: "viewport-controls",
       order: 30,
       render: (container) => {
-        const group = document.createElement("div");
-        group.className = "xmr-toolbar-group";
+        const group = container.createDiv({ cls: "xmr-toolbar-group" });
 
-        const outBtn = document.createElement("button");
-        outBtn.type = "button";
-        outBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+        const outBtn = group.createEl("button", {
+          cls: "xmr-toolbar-btn xmr-btn-icon-only",
+          attr: {
+            type: "button",
+            title: "缩小",
+            "aria-label": "缩小"
+          }
+        });
         outBtn.appendChild(createUiIcon("zoom-out"));
-        outBtn.title = "缩小";
-        outBtn.setAttribute("aria-label", "缩小");
         outBtn.addEventListener("click", () => this.zoomAroundCenter(ctx, state, state.zoom / 1.18));
 
-        const resetBtn = document.createElement("button");
-        resetBtn.type = "button";
-        resetBtn.className = "xmr-toolbar-btn xmr-zoom-readout";
-        resetBtn.textContent = `${Math.round(state.zoom * 100)}%`;
-        resetBtn.title = "重置缩放";
-        resetBtn.setAttribute("aria-label", "重置缩放");
+        const resetBtn = group.createEl("button", {
+          cls: "xmr-toolbar-btn xmr-zoom-readout",
+          text: `${Math.round(state.zoom * 100)}%`,
+          attr: {
+            type: "button",
+            title: "重置缩放",
+            "aria-label": "重置缩放"
+          }
+        });
         resetBtn.addEventListener("click", () => {
           state.userAdjusted = false;
           this.animateNextTransform(ctx, state);
@@ -478,20 +481,26 @@ export class ViewportPlugin implements DiagramPlugin {
         });
         state.zoomLabelEl = resetBtn;
 
-        const inBtn = document.createElement("button");
-        inBtn.type = "button";
-        inBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+        const inBtn = group.createEl("button", {
+          cls: "xmr-toolbar-btn xmr-btn-icon-only",
+          attr: {
+            type: "button",
+            title: "放大",
+            "aria-label": "放大"
+          }
+        });
         inBtn.appendChild(createUiIcon("zoom-in"));
-        inBtn.title = "放大";
-        inBtn.setAttribute("aria-label", "放大");
         inBtn.addEventListener("click", () => this.zoomAroundCenter(ctx, state, state.zoom * 1.18));
 
-        const fitBtn = document.createElement("button");
-        fitBtn.type = "button";
-        fitBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+        const fitBtn = group.createEl("button", {
+          cls: "xmr-toolbar-btn xmr-btn-icon-only",
+          attr: {
+            type: "button",
+            title: "适配画布",
+            "aria-label": "适配画布"
+          }
+        });
         fitBtn.appendChild(createUiIcon("fit"));
-        fitBtn.title = "适配画布";
-        fitBtn.setAttribute("aria-label", "适配画布");
         fitBtn.addEventListener("click", () => {
           const layout = state.lastLayout ?? this.computeLayout(ctx);
           if (!layout) return;
@@ -508,9 +517,10 @@ export class ViewportPlugin implements DiagramPlugin {
           this.persistState(ctx, state);
         });
 
-        const wheelBtn = document.createElement("button");
-        wheelBtn.type = "button";
-        wheelBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+        const wheelBtn = group.createEl("button", {
+          cls: "xmr-toolbar-btn xmr-btn-icon-only",
+          attr: { type: "button" }
+        });
         wheelBtn.appendChild(createUiIcon("wheel"));
         const syncWheelBtn = (on: boolean): void => {
           const label = on ? "滚轮缩放：开" : "滚轮缩放：关";
@@ -527,18 +537,18 @@ export class ViewportPlugin implements DiagramPlugin {
           this.persistState(ctx, state);
         });
 
-        const fsBtn = document.createElement("button");
-        fsBtn.type = "button";
-        fsBtn.className = "xmr-toolbar-btn xmr-btn-icon-only";
+        const fsBtn = group.createEl("button", {
+          cls: "xmr-toolbar-btn xmr-btn-icon-only",
+          attr: {
+            type: "button",
+            title: "全屏",
+            "aria-label": "全屏"
+          }
+        });
         fsBtn.appendChild(createUiIcon("fullscreen"));
-        fsBtn.title = "全屏";
-        fsBtn.setAttribute("aria-label", "全屏");
         fsBtn.addEventListener("click", () => {
           new FullscreenDiagramModal(this.app, ctx).open();
         });
-
-        group.append(outBtn, resetBtn, inBtn, fitBtn, wheelBtn, fsBtn);
-        container.appendChild(group);
       }
     });
   }

@@ -46,6 +46,7 @@ export class HostManager {
   private readonly onGlobalSettingChange?: GlobalSettingChangeHandler;
 
   private readonly mounted = new Map<HTMLElement, MountedRecord>();
+  private readonly ancestorRefCounts = new WeakMap<Element, number>();
   private readonly mounting = new Set<HTMLElement>();
   private readonly pendingObservers = new Map<HTMLElement, MutationObserver>();
   private readonly stateStore = new DiagramStateStore(300);
@@ -165,7 +166,9 @@ export class HostManager {
   }
 
   private createLivePreviewExtension(): Extension {
-    const manager = this;
+    const scanLivePreview = (view: EditorView): void => {
+      this.scanLivePreviewDom(view);
+    };
     return ViewPlugin.fromClass(
       class {
         private rafId: number | null = null;
@@ -191,7 +194,7 @@ export class HostManager {
           if (this.rafId !== null) return;
           this.rafId = window.requestAnimationFrame(() => {
             this.rafId = null;
-            manager.scanLivePreviewDom(view);
+            scanLivePreview(view);
           });
         }
       }
@@ -314,24 +317,17 @@ export class HostManager {
 
     const nextSibling = mermaidEl.nextSibling;
 
-    const hostEl = document.createElement("div");
-    hostEl.className = "xmr-shell";
+    const hostEl = createDiv({ cls: "xmr-shell" });
     hostEl.dataset.xmrView = viewMode;
 
-    const toolbarEl = document.createElement("div");
-    toolbarEl.className = "xmr-toolbar";
-
-    const stageEl = document.createElement("div");
-    stageEl.className = "xmr-stage";
-
-    const canvasEl = document.createElement("div");
-    canvasEl.className = "xmr-canvas";
+    const toolbarEl = hostEl.createDiv({ cls: "xmr-toolbar" });
+    const stageEl = hostEl.createDiv({ cls: "xmr-stage" });
+    const canvasEl = stageEl.createDiv({ cls: "xmr-canvas" });
 
     parent.insertBefore(hostEl, mermaidEl);
-    hostEl.appendChild(toolbarEl);
-    hostEl.appendChild(stageEl);
-    stageEl.appendChild(canvasEl);
     canvasEl.appendChild(mermaidEl);
+
+    const markedAncestors = this.markDiagramAncestors(hostEl);
 
     const breakoutEl =
       viewMode === "live-preview"
@@ -366,11 +362,13 @@ export class HostManager {
     cleanups.push(() => {
       for (const el of hiddenNativeEls) el.classList.remove("xmr-hidden-native-ui");
       for (const el of resetWrapperEls) el.classList.remove("xmr-native-wrapper-reset");
+      this.unmarkDiagramAncestors(markedAncestors);
       if (breakoutEl !== hostEl) {
-        breakoutEl.classList.remove("xmr-breakout-host");
-        breakoutEl.style.removeProperty("width");
-        breakoutEl.style.removeProperty("max-width");
-        breakoutEl.style.removeProperty("margin-left");
+        breakoutEl.classList.remove("xmr-breakout-host", "xmr-breakout-active");
+        breakoutEl.setCssProps({
+          "--xmr-breakout-width": "",
+          "--xmr-breakout-offset": ""
+        });
       }
     });
 
@@ -462,10 +460,8 @@ export class HostManager {
         toolbarEl.replaceChildren();
         const sorted = Array.from(toolbarItems.values()).sort((a, b) => a.order - b.order);
         for (const item of sorted) {
-          const slot = document.createElement("div");
-          slot.className = "xmr-toolbar-slot";
+          const slot = toolbarEl.createDiv({ cls: "xmr-toolbar-slot" });
           slot.dataset.xmrSlot = item.id;
-          toolbarEl.appendChild(slot);
           item.render(slot);
         }
       },
@@ -559,6 +555,58 @@ export class HostManager {
         }
       }
       hostEl.remove();
+    }
+  }
+
+  private markDiagramAncestors(hostEl: HTMLElement): Element[] {
+    const matched: Element[] = [];
+    const selectors = [
+      ".cm-sizer",
+      ".cm-contentContainer",
+      ".cm-content",
+      ".cm-embed-block",
+      ".cm-preview-code-block",
+      ".markdown-preview-sizer",
+      ".block-language-mermaid"
+    ];
+    for (const selector of selectors) {
+      let cur: Element | null = hostEl.parentElement;
+      while (cur) {
+        if (cur.matches(selector)) {
+          matched.push(cur);
+        }
+        cur = cur.parentElement;
+      }
+    }
+    const previewSizer = hostEl.closest(".markdown-preview-sizer");
+    if (previewSizer) {
+      let cur: Element | null = hostEl.parentElement;
+      while (cur && cur !== previewSizer) {
+        if (cur.parentElement === previewSizer && cur.tagName.toLowerCase() === "div") {
+          matched.push(cur);
+          break;
+        }
+        cur = cur.parentElement;
+      }
+    }
+    const unique = Array.from(new Set(matched));
+    for (const el of unique) {
+      const next = (this.ancestorRefCounts.get(el) ?? 0) + 1;
+      this.ancestorRefCounts.set(el, next);
+      el.classList.add("xmr-has-diagram");
+    }
+    return unique;
+  }
+
+  private unmarkDiagramAncestors(ancestors: Element[]): void {
+    for (const el of ancestors) {
+      const next = (this.ancestorRefCounts.get(el) ?? 1) - 1;
+      if (next <= 0) {
+        this.ancestorRefCounts.delete(el);
+        el.classList.remove("xmr-has-diagram");
+      } else {
+        this.ancestorRefCounts.set(el, next);
+      }
     }
   }
 }
