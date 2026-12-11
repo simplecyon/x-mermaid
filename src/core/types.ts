@@ -5,6 +5,8 @@ export type InteractionMode = "idle" | "panning" | "editing" | "fullscreen";
 
 export type MotionMode = "off" | "focus" | "all";
 
+export type UiLanguageSetting = "auto" | "en" | "zh";
+
 export interface InlineEditRequest {
   targetType: "node" | "cluster" | "edge-label";
   element: Element;
@@ -43,6 +45,7 @@ export interface SourceLocator {
 }
 
 export interface XMermaidSettings {
+  uiLanguage: UiLanguageSetting;
   presetId: string;
   enableAtomOverrides: boolean;
   atomOverrides: AtomSelectionOverrides;

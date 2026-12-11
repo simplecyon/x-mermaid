@@ -17,6 +17,7 @@ export interface ViewportCalcInput {
 export interface ViewportCalcResult {
   shellWidth: number;
   offsetLeft: number;
+  offsetRight: number;
   innerWidth: number;
   fitScale: number;
   initialScale: number;
@@ -43,19 +44,20 @@ export function calculateViewportLayout(input: ViewportCalcInput): ViewportCalcR
     : Math.round(lineWidth);
 
   let offsetLeft: number;
-  if (
-    shellWidth > lineWidth &&
-    input.paneLeftPx !== undefined &&
-    input.parentLeftPx !== undefined
-  ) {
+  let offsetRight: number;
+  if (!input.breakoutEnabled) {
+    offsetLeft = 0;
+    offsetRight = 0;
+  } else if (input.paneLeftPx !== undefined && input.parentLeftPx !== undefined) {
     const targetLeft = Math.max(
       input.paneLeftPx + gutterPx / 2,
       input.paneLeftPx + (paneWidth - shellWidth) / 2
     );
-    offsetLeft = Math.round(targetLeft - input.parentLeftPx);
+    offsetLeft = Math.round(targetLeft - input.parentLeftPx) || 0;
+    offsetRight = Math.round(lineWidth - shellWidth - offsetLeft) || 0;
   } else {
-    offsetLeft =
-      shellWidth > lineWidth ? -Math.round((shellWidth - lineWidth) / 2) : 0;
+    offsetLeft = Math.round((lineWidth - shellWidth) / 2) || 0;
+    offsetRight = Math.round(lineWidth - shellWidth - offsetLeft) || 0;
   }
 
   const innerWidth = Math.max(120, shellWidth - paddingPx * 2);
@@ -96,6 +98,7 @@ export function calculateViewportLayout(input: ViewportCalcInput): ViewportCalcR
   return {
     shellWidth,
     offsetLeft,
+    offsetRight,
     innerWidth,
     fitScale: Number(fitScale.toFixed(4)),
     initialScale,
@@ -104,6 +107,34 @@ export function calculateViewportLayout(input: ViewportCalcInput): ViewportCalcR
     initialPanX,
     initialPanY
   };
+}
+
+export interface StageFitInput {
+  svgWidth: number;
+  svgHeight: number;
+  stageWidth: number;
+  stageHeight: number;
+  paddingPx?: number;
+  minZoom?: number;
+  maxZoom?: number;
+}
+
+export function calculateStageFit(input: StageFitInput): FullscreenFitResult {
+  const paddingPx = input.paddingPx ?? 20;
+  const minZoom = input.minZoom ?? 0.25;
+  const maxZoom = input.maxZoom ?? 4.0;
+
+  const safeW = Math.max(1, input.svgWidth);
+  const safeH = Math.max(1, input.svgHeight);
+  const availW = Math.max(80, input.stageWidth - paddingPx * 2);
+  const availH = Math.max(80, input.stageHeight - paddingPx * 2);
+
+  const rawScale = Math.min(availW / safeW, availH / safeH, maxZoom);
+  const zoom = Number(Math.max(minZoom, Math.min(maxZoom, rawScale)).toFixed(4));
+  const panX = Math.round((input.stageWidth - safeW * zoom) / 2) || 0;
+  const panY = Math.round((input.stageHeight - safeH * zoom) / 2) || 0;
+
+  return { zoom, panX, panY };
 }
 
 export interface FullscreenFitInput {
@@ -134,8 +165,8 @@ export function calculateFullscreenFit(input: FullscreenFitInput): FullscreenFit
 
   const rawScale = Math.min(availW / safeW, availH / safeH, maxFitZoom);
   const zoom = Number(Math.max(minZoom, Math.min(4, rawScale)).toFixed(4));
-  const panX = Math.round((input.stageWidth - safeW * zoom) / 2);
-  const panY = Math.round((input.stageHeight - safeH * zoom) / 2);
+  const panX = Math.round((input.stageWidth - safeW * zoom) / 2) || 0;
+  const panY = Math.round((input.stageHeight - safeH * zoom) / 2) || 0;
 
   return { zoom, panX, panY };
 }

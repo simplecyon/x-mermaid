@@ -5,6 +5,7 @@ import type {
   DiagramType,
   InlineEditRequest
 } from "../../core/types.ts";
+import { getMessages } from "../../i18n/index.ts";
 import {
   findEdgeLabel,
   findFlowchartNodeByLabelText,
@@ -68,8 +69,9 @@ export class InlineEditPlugin implements DiagramPlugin {
     }
 
     const handleEditTarget = async (req: InlineEditRequest): Promise<void> => {
+      const ie = getMessages(ctx.settings.uiLanguage).inlineEdit;
       if (!ctx.locator.canWriteBack()) {
-        new Notice("当前视图无法回写源码");
+        new Notice(ie.cannotWriteBack);
         return;
       }
 
@@ -88,7 +90,7 @@ export class InlineEditPlugin implements DiagramPlugin {
       }
 
       if (!dialect || ctx.diagramType !== "flowchart") {
-        new Notice(`暂不支持行内编辑 "${ctx.diagramType}" 图表`);
+        new Notice(ie.unsupportedType(ctx.diagramType));
         return;
       }
 
@@ -108,7 +110,7 @@ export class InlineEditPlugin implements DiagramPlugin {
         }
 
         if (lookup.status !== "found" || !nodeId) {
-          new Notice(lookup.reason ?? "无法定位节点");
+          new Notice(lookup.reason ?? ie.cannotLocateNode);
           return;
         }
 
@@ -117,7 +119,7 @@ export class InlineEditPlugin implements DiagramPlugin {
         this.openInlinePopover(
           ctx,
           req.element,
-          "节点",
+          ie.pillNode,
           resolvedNodeId,
           lookup.currentText ?? "",
           (source, nextText) => activeDialect.replaceNodeLabel(source, resolvedNodeId, nextText)
@@ -137,14 +139,14 @@ export class InlineEditPlugin implements DiagramPlugin {
           "";
         const lookup = findSubgraphTitle(ctx.source, clusterId, visibleTitle);
         if (lookup.status !== "found") {
-          new Notice(lookup.reason ?? "无法编辑该分组标题");
+          new Notice(lookup.reason ?? ie.cannotEditCluster);
           return;
         }
 
         this.openInlinePopover(
           ctx,
           req.element,
-          "分组",
+          ie.pillCluster,
           lookup.clusterId,
           lookup.currentText ?? "",
           (source, nextText) =>
@@ -157,15 +159,15 @@ export class InlineEditPlugin implements DiagramPlugin {
         const visibleText = req.visibleText ?? req.element.textContent ?? "";
         const lookup = findEdgeLabel(ctx.source, visibleText);
         if (lookup.status !== "found") {
-          new Notice(lookup.reason ?? "无法编辑该连线标签");
+          new Notice(lookup.reason ?? ie.cannotEditEdgeLabel);
           return;
         }
 
         this.openInlinePopover(
           ctx,
           req.element,
-          "连线",
-          "标签文案",
+          ie.pillEdge,
+          ie.edgeLabelTitle,
           lookup.currentText ?? "",
           (source, nextText) => replaceEdgeLabel(source, visibleText, nextText)
         );
@@ -322,18 +324,19 @@ export class InlineEditPlugin implements DiagramPlugin {
       textarea.setCssStyles({ height: `${Math.min(180, Math.max(52, textarea.scrollHeight))}px` });
     };
 
+    const ie = getMessages(ctx.settings.uiLanguage).inlineEdit;
     const actions = popover.createDiv({ cls: "xmr-inline-editor-actions" });
-    actions.createSpan({ cls: "xmr-inline-editor-hint", text: "Enter 保存 · Shift+Enter 换行" });
+    actions.createSpan({ cls: "xmr-inline-editor-hint", text: ie.hint });
 
     const cancelBtn = actions.createEl("button", {
       cls: "xmr-toolbar-btn",
-      text: "取消",
+      text: ie.cancel,
       attr: { type: "button" }
     });
 
     const saveBtn = actions.createEl("button", {
       cls: "xmr-toolbar-btn xmr-btn-primary",
-      text: "保存",
+      text: ie.save,
       attr: { type: "button" }
     });
     saveBtn.disabled = true;
@@ -367,7 +370,7 @@ export class InlineEditPlugin implements DiagramPlugin {
 
       const ok = await ctx.locator.writeBack(result.nextSource);
       if (!ok) {
-        new Notice("写回笔记失败");
+        new Notice(ie.writeBackFailed);
         this.closePopover(ctx);
         return;
       }

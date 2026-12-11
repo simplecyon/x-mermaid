@@ -1,5 +1,13 @@
-import { PluginSettingTab, Setting, type App, type SettingDefinitionItem, type SettingGroupItem } from "obsidian";
-import type { DiagramPlugin, XMermaidSettings } from "../core/types.ts";
+import {
+  PluginSettingTab,
+  requireApiVersion,
+  Setting,
+  type App,
+  type SettingDefinitionItem,
+  type SettingGroupItem
+} from "obsidian";
+import type { DiagramPlugin, UiLanguageSetting, XMermaidSettings } from "../core/types.ts";
+import { getMessages } from "../i18n/index.ts";
 import { parseCustomPresetsJson, type StyleRegistry } from "../styles/composer.ts";
 import { DEFAULT_SETTINGS } from "./types.ts";
 
@@ -14,12 +22,19 @@ export interface SettingsHostPlugin {
 
 type AtomKey = keyof XMermaidSettings["atomOverrides"];
 
-function buildAtomOptions(entries: Array<{ id: string; name: string }>): Record<string, string> {
-  const options: Record<string, string> = { "": "From preset" };
+function buildAtomOptions(
+  entries: Array<{ id: string; name: string }>,
+  fromPresetLabel: string
+): Record<string, string> {
+  const options: Record<string, string> = { "": fromPresetLabel };
   for (const entry of entries) {
     options[entry.id] = entry.name;
   }
   return options;
+}
+
+function normalizeUiLanguage(value: unknown): UiLanguageSetting {
+  return value === "en" || value === "zh" || value === "auto" ? value : "auto";
 }
 
 export class XMermaidSettingTab extends PluginSettingTab {
@@ -31,6 +46,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
   }
 
   getSettingDefinitions(): SettingDefinitionItem[] {
+    const t = getMessages(this.host.settings.uiLanguage).settings;
+
     const presetOptions: Record<string, string> = {};
     for (const preset of this.host.styleRegistry.listPresets()) {
       presetOptions[preset.id] = preset.name;
@@ -38,26 +55,50 @@ export class XMermaidSettingTab extends PluginSettingTab {
 
     const atomVisible = (): boolean => this.host.settings.enableAtomOverrides;
 
-    const capabilityItems: SettingGroupItem[] = this.host.listDiagramPlugins().map((plugin) => ({
-      id: `plugin.${plugin.id}`,
-      name: plugin.name,
-      desc: plugin.description,
-      control: {
-        type: "toggle",
-        key: `plugin.${plugin.id}`,
-        defaultValue: true
-      }
-    }));
+    const capabilityItems: SettingGroupItem[] = this.host.listDiagramPlugins().map((plugin) => {
+      const localized = t.plugins[plugin.id];
+      return {
+        id: `plugin.${plugin.id}`,
+        name: localized?.name ?? plugin.name,
+        desc: localized?.description ?? plugin.description,
+        control: {
+          type: "toggle",
+          key: `plugin.${plugin.id}`,
+          defaultValue: true
+        }
+      };
+    });
 
     return [
       {
         type: "group",
-        id: "visual-style",
-        heading: "Visual style and composable atoms",
+        id: "general",
+        heading: t.generalHeading,
         items: [
           {
-            name: "Default preset",
-            desc: "Select the default visual preset for Mermaid diagrams.",
+            name: t.languageName,
+            desc: t.languageDesc,
+            control: {
+              type: "dropdown",
+              key: "uiLanguage",
+              options: {
+                auto: t.languageAuto,
+                en: t.languageEn,
+                zh: t.languageZh
+              },
+              defaultValue: DEFAULT_SETTINGS.uiLanguage
+            }
+          }
+        ]
+      },
+      {
+        type: "group",
+        id: "visual-style",
+        heading: t.visualHeading,
+        items: [
+          {
+            name: t.presetName,
+            desc: t.presetDesc,
             control: {
               type: "dropdown",
               key: "presetId",
@@ -66,8 +107,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
             }
           },
           {
-            name: "Mix style atoms manually",
-            desc: "Override individual palette, geometry, canvas, typography, or motion atoms on top of the active preset.",
+            name: t.mixAtomsName,
+            desc: t.mixAtomsDesc,
             control: {
               type: "toggle",
               key: "enableAtomOverrides",
@@ -75,58 +116,58 @@ export class XMermaidSettingTab extends PluginSettingTab {
             }
           },
           {
-            name: "Palette atom",
+            name: t.paletteAtom,
             visible: atomVisible,
             control: {
               type: "dropdown",
               key: "atom.palette",
-              options: buildAtomOptions(this.host.styleRegistry.listPalettes()),
+              options: buildAtomOptions(this.host.styleRegistry.listPalettes(), t.fromPreset),
               defaultValue: ""
             }
           },
           {
-            name: "Geometry atom",
+            name: t.geometryAtom,
             visible: atomVisible,
             control: {
               type: "dropdown",
               key: "atom.geometry",
-              options: buildAtomOptions(this.host.styleRegistry.listGeometries()),
+              options: buildAtomOptions(this.host.styleRegistry.listGeometries(), t.fromPreset),
               defaultValue: ""
             }
           },
           {
-            name: "Canvas pattern atom",
+            name: t.canvasAtom,
             visible: atomVisible,
             control: {
               type: "dropdown",
               key: "atom.canvas",
-              options: buildAtomOptions(this.host.styleRegistry.listCanvases()),
+              options: buildAtomOptions(this.host.styleRegistry.listCanvases(), t.fromPreset),
               defaultValue: ""
             }
           },
           {
-            name: "Typography atom",
+            name: t.typographyAtom,
             visible: atomVisible,
             control: {
               type: "dropdown",
               key: "atom.typography",
-              options: buildAtomOptions(this.host.styleRegistry.listTypographies()),
+              options: buildAtomOptions(this.host.styleRegistry.listTypographies(), t.fromPreset),
               defaultValue: ""
             }
           },
           {
-            name: "Motion atom",
+            name: t.motionAtom,
             visible: atomVisible,
             control: {
               type: "dropdown",
               key: "atom.motion",
-              options: buildAtomOptions(this.host.styleRegistry.listMotions()),
+              options: buildAtomOptions(this.host.styleRegistry.listMotions(), t.fromPreset),
               defaultValue: ""
             }
           },
           {
-            name: "Custom presets JSON",
-            desc: "Array of ThemePreset objects (supports extends, atom IDs, and token overrides).",
+            name: t.customPresetsName,
+            desc: t.customPresetsDesc,
             control: {
               type: "textarea",
               key: "customPresetsJson",
@@ -141,11 +182,11 @@ export class XMermaidSettingTab extends PluginSettingTab {
       {
         type: "group",
         id: "viewport-sizing",
-        heading: "Breakout viewport and sizing",
+        heading: t.viewportHeading,
         items: [
           {
-            name: "Break out of readable line width",
-            desc: "Expand wide diagrams centered beyond the text column up to max width.",
+            name: t.breakoutName,
+            desc: t.breakoutDesc,
             control: {
               type: "toggle",
               key: "breakoutEnabled",
@@ -153,8 +194,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
             }
           },
           {
-            name: "Max diagram width (px)",
-            desc: "Maximum breakout width in pixels (default 1120).",
+            name: t.maxWidthName,
+            desc: t.maxWidthDesc,
             control: {
               type: "number",
               key: "maxWidthPx",
@@ -162,12 +203,12 @@ export class XMermaidSettingTab extends PluginSettingTab {
               step: 10,
               defaultValue: DEFAULT_SETTINGS.maxWidthPx,
               validate: (value) =>
-                Number.isFinite(value) && value >= 400 ? undefined : "Must be at least 400 px."
+                Number.isFinite(value) && value >= 400 ? undefined : t.maxWidthError
             }
           },
           {
-            name: "Minimum diagram height (px)",
-            desc: "Prevents wide horizontal diagrams from shrinking into unreadable thin strips (default 240).",
+            name: t.minHeightName,
+            desc: t.minHeightDesc,
             control: {
               type: "number",
               key: "minHeightPx",
@@ -175,12 +216,12 @@ export class XMermaidSettingTab extends PluginSettingTab {
               step: 10,
               defaultValue: DEFAULT_SETTINGS.minHeightPx,
               validate: (value) =>
-                Number.isFinite(value) && value >= 100 ? undefined : "Must be at least 100 px."
+                Number.isFinite(value) && value >= 100 ? undefined : t.minHeightError
             }
           },
           {
-            name: "Minimum initial scale",
-            desc: "Floor scale ratio (e.g. 0.75 = 75%) before enabling horizontal drag-to-pan.",
+            name: t.minScaleName,
+            desc: t.minScaleDesc,
             control: {
               type: "number",
               key: "minScale",
@@ -191,12 +232,12 @@ export class XMermaidSettingTab extends PluginSettingTab {
               validate: (value) =>
                 Number.isFinite(value) && value >= 0.25 && value <= 1.5
                   ? undefined
-                  : "Must be between 0.25 and 1.5."
+                  : t.minScaleError
             }
           },
           {
-            name: "Enable mouse wheel zoom by default",
-            desc: "When off, hold Ctrl/Cmd + wheel or click the toolbar wheel zoom button so normal page scrolling is preserved.",
+            name: t.wheelZoomName,
+            desc: t.wheelZoomDesc,
             control: {
               type: "toggle",
               key: "wheelZoomByDefault",
@@ -208,11 +249,11 @@ export class XMermaidSettingTab extends PluginSettingTab {
       {
         type: "group",
         id: "motion-interactions",
-        heading: "Motion and interactions",
+        heading: t.motionHeading,
         items: [
           {
-            name: "Enable flowing edge animation",
-            desc: "Animate dashed flow lines across edges (or focused edges while a node is selected).",
+            name: t.motionName,
+            desc: t.motionDesc,
             control: {
               type: "toggle",
               key: "motionEnabled",
@@ -220,8 +261,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
             }
           },
           {
-            name: "Focus center mode (global)",
-            desc: "Automatically center the selected node or subgraph whenever selecting or switching elements.",
+            name: t.focusCenterName,
+            desc: t.focusCenterDesc,
             control: {
               type: "toggle",
               key: "focusCenterMode",
@@ -229,8 +270,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
             }
           },
           {
-            name: "Hover relation preview",
-            desc: "Preview connected edges and neighbor nodes when hovering a node or edge (without dimming the diagram).",
+            name: t.hoverHighlightName,
+            desc: t.hoverHighlightDesc,
             control: {
               type: "toggle",
               key: "hoverHighlight",
@@ -242,7 +283,7 @@ export class XMermaidSettingTab extends PluginSettingTab {
       {
         type: "group",
         id: "capabilities",
-        heading: "Capabilities",
+        heading: t.capabilitiesHeading,
         items: capabilityItems
       }
     ];
@@ -259,6 +300,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       return s.enabledPlugins[pluginId] !== false;
     }
     switch (key) {
+      case "uiLanguage":
+        return s.uiLanguage;
       case "presetId":
         return s.presetId;
       case "enableAtomOverrides":
@@ -305,6 +348,14 @@ export class XMermaidSettingTab extends PluginSettingTab {
     }
 
     switch (key) {
+      case "uiLanguage":
+        s.uiLanguage = normalizeUiLanguage(value);
+        await this.host.saveSettings();
+        this.host.refreshAllDiagrams();
+        if (requireApiVersion("1.13.0")) {
+          this.update();
+        }
+        break;
       case "presetId":
         if (typeof value === "string") {
           s.presetId = value;
@@ -316,7 +367,9 @@ export class XMermaidSettingTab extends PluginSettingTab {
         s.enableAtomOverrides = Boolean(value);
         await this.host.saveSettings();
         this.host.refreshAllDiagrams();
-        this.update();
+        if (requireApiVersion("1.13.0")) {
+          this.update();
+        }
         break;
       case "customPresetsJson":
         if (typeof value === "string") {
@@ -398,18 +451,41 @@ export class XMermaidSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
+    this.renderGeneralSection(containerEl);
     this.renderStyleSection(containerEl);
     this.renderViewportSection(containerEl);
     this.renderMotionSection(containerEl);
     this.renderPluginsSection(containerEl);
   }
 
-  private renderStyleSection(containerEl: HTMLElement): void {
-    new Setting(containerEl).setName("Visual style and composable atoms").setHeading();
+  private renderGeneralSection(containerEl: HTMLElement): void {
+    const t = getMessages(this.host.settings.uiLanguage).settings;
+    new Setting(containerEl).setName(t.generalHeading).setHeading();
 
     new Setting(containerEl)
-      .setName("Default preset")
-      .setDesc("Select the default visual preset for Mermaid diagrams.")
+      .setName(t.languageName)
+      .setDesc(t.languageDesc)
+      .addDropdown((dropdown) => {
+        dropdown.addOption("auto", t.languageAuto);
+        dropdown.addOption("en", t.languageEn);
+        dropdown.addOption("zh", t.languageZh);
+        dropdown.setValue(this.host.settings.uiLanguage);
+        dropdown.onChange(async (value) => {
+          this.host.settings.uiLanguage = normalizeUiLanguage(value);
+          await this.host.saveSettings();
+          this.host.refreshAllDiagrams();
+          this.renderLegacySettings();
+        });
+      });
+  }
+
+  private renderStyleSection(containerEl: HTMLElement): void {
+    const t = getMessages(this.host.settings.uiLanguage).settings;
+    new Setting(containerEl).setName(t.visualHeading).setHeading();
+
+    new Setting(containerEl)
+      .setName(t.presetName)
+      .setDesc(t.presetDesc)
       .addDropdown((dropdown) => {
         for (const preset of this.host.styleRegistry.listPresets()) {
           dropdown.addOption(preset.id, preset.name);
@@ -423,8 +499,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("Mix style atoms manually")
-      .setDesc("Override individual palette, geometry, canvas, typography, or motion atoms on top of the active preset.")
+      .setName(t.mixAtomsName)
+      .setDesc(t.mixAtomsDesc)
       .addToggle((toggle) => {
         toggle.setValue(this.host.settings.enableAtomOverrides);
         toggle.onChange(async (value) => {
@@ -438,7 +514,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
     if (this.host.settings.enableAtomOverrides) {
       this.addAtomDropdown(
         containerEl,
-        "Palette atom",
+        t.paletteAtom,
+        t.fromPreset,
         this.host.styleRegistry.listPalettes().map((a) => [a.id, a.name]),
         this.host.settings.atomOverrides.palette,
         (value) => {
@@ -447,7 +524,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       );
       this.addAtomDropdown(
         containerEl,
-        "Geometry atom",
+        t.geometryAtom,
+        t.fromPreset,
         this.host.styleRegistry.listGeometries().map((a) => [a.id, a.name]),
         this.host.settings.atomOverrides.geometry,
         (value) => {
@@ -456,7 +534,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       );
       this.addAtomDropdown(
         containerEl,
-        "Canvas pattern atom",
+        t.canvasAtom,
+        t.fromPreset,
         this.host.styleRegistry.listCanvases().map((a) => [a.id, a.name]),
         this.host.settings.atomOverrides.canvas,
         (value) => {
@@ -465,7 +544,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       );
       this.addAtomDropdown(
         containerEl,
-        "Typography atom",
+        t.typographyAtom,
+        t.fromPreset,
         this.host.styleRegistry.listTypographies().map((a) => [a.id, a.name]),
         this.host.settings.atomOverrides.typography,
         (value) => {
@@ -474,7 +554,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       );
       this.addAtomDropdown(
         containerEl,
-        "Motion atom",
+        t.motionAtom,
+        t.fromPreset,
         this.host.styleRegistry.listMotions().map((a) => [a.id, a.name]),
         this.host.settings.atomOverrides.motion,
         (value) => {
@@ -487,18 +568,18 @@ export class XMermaidSettingTab extends PluginSettingTab {
     const updateStatusText = (raw: string): void => {
       const result = parseCustomPresetsJson(raw);
       if (result.error) {
-        customStatusEl.textContent = `JSON error: ${result.error}`;
+        customStatusEl.textContent = t.customJsonError(result.error);
         customStatusEl.classList.add("is-error");
       } else {
-        customStatusEl.textContent = `Loaded ${result.presets.length} custom preset(s).`;
+        customStatusEl.textContent = t.customJsonLoaded(result.presets.length);
         customStatusEl.classList.remove("is-error");
       }
     };
     updateStatusText(this.host.settings.customPresetsJson);
 
     new Setting(containerEl)
-      .setName("Custom presets JSON")
-      .setDesc("Array of ThemePreset objects (supports extends, atom IDs, and token overrides).")
+      .setName(t.customPresetsName)
+      .setDesc(t.customPresetsDesc)
       .addTextArea((text) => {
         text.setPlaceholder('[{"id":"my-warm","name":"My Warm","extends":"editorial-warm","canvas":"subtle-dots"}]');
         text.setValue(this.host.settings.customPresetsJson);
@@ -520,11 +601,12 @@ export class XMermaidSettingTab extends PluginSettingTab {
   }
 
   private renderViewportSection(containerEl: HTMLElement): void {
-    new Setting(containerEl).setName("Breakout viewport and sizing").setHeading();
+    const t = getMessages(this.host.settings.uiLanguage).settings;
+    new Setting(containerEl).setName(t.viewportHeading).setHeading();
 
     new Setting(containerEl)
-      .setName("Break out of readable line width")
-      .setDesc("Expand wide diagrams centered beyond the text column up to max width.")
+      .setName(t.breakoutName)
+      .setDesc(t.breakoutDesc)
       .addToggle((toggle) => {
         toggle.setValue(this.host.settings.breakoutEnabled);
         toggle.onChange(async (value) => {
@@ -535,8 +617,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("Max diagram width (px)")
-      .setDesc("Maximum breakout width in pixels (default 1120).")
+      .setName(t.maxWidthName)
+      .setDesc(t.maxWidthDesc)
       .addText((text) => {
         text.setValue(String(this.host.settings.maxWidthPx));
         text.onChange(async (value) => {
@@ -550,8 +632,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("Minimum diagram height (px)")
-      .setDesc("Prevents wide horizontal diagrams from shrinking into unreadable thin strips (default 240).")
+      .setName(t.minHeightName)
+      .setDesc(t.minHeightDesc)
       .addText((text) => {
         text.setValue(String(this.host.settings.minHeightPx));
         text.onChange(async (value) => {
@@ -565,8 +647,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("Minimum initial scale")
-      .setDesc("Floor scale ratio (e.g. 0.75 = 75%) before enabling horizontal drag-to-pan.")
+      .setName(t.minScaleName)
+      .setDesc(t.minScaleDesc)
       .addText((text) => {
         text.setValue(String(this.host.settings.minScale));
         text.onChange(async (value) => {
@@ -580,8 +662,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("Enable mouse wheel zoom by default")
-      .setDesc("When off, hold Ctrl/Cmd + wheel or click the toolbar wheel zoom button so normal page scrolling is preserved.")
+      .setName(t.wheelZoomName)
+      .setDesc(t.wheelZoomDesc)
       .addToggle((toggle) => {
         toggle.setValue(this.host.settings.wheelZoomByDefault);
         toggle.onChange(async (value) => {
@@ -593,11 +675,12 @@ export class XMermaidSettingTab extends PluginSettingTab {
   }
 
   private renderMotionSection(containerEl: HTMLElement): void {
-    new Setting(containerEl).setName("Motion and interactions").setHeading();
+    const t = getMessages(this.host.settings.uiLanguage).settings;
+    new Setting(containerEl).setName(t.motionHeading).setHeading();
 
     new Setting(containerEl)
-      .setName("Enable flowing edge animation")
-      .setDesc("Animate dashed flow lines across edges (or focused edges while a node is selected).")
+      .setName(t.motionName)
+      .setDesc(t.motionDesc)
       .addToggle((toggle) => {
         toggle.setValue(this.host.settings.motionEnabled);
         toggle.onChange(async (value) => {
@@ -609,8 +692,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("Focus center mode (global)")
-      .setDesc("Automatically center the selected node or subgraph whenever selecting or switching elements.")
+      .setName(t.focusCenterName)
+      .setDesc(t.focusCenterDesc)
       .addToggle((toggle) => {
         toggle.setValue(this.host.settings.focusCenterMode);
         toggle.onChange(async (value) => {
@@ -621,8 +704,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("Hover relation preview")
-      .setDesc("Preview connected edges and neighbor nodes when hovering a node or edge (without dimming the diagram).")
+      .setName(t.hoverHighlightName)
+      .setDesc(t.hoverHighlightDesc)
       .addToggle((toggle) => {
         toggle.setValue(this.host.settings.hoverHighlight);
         toggle.onChange(async (value) => {
@@ -634,12 +717,14 @@ export class XMermaidSettingTab extends PluginSettingTab {
   }
 
   private renderPluginsSection(containerEl: HTMLElement): void {
-    new Setting(containerEl).setName("Capabilities").setHeading();
+    const t = getMessages(this.host.settings.uiLanguage).settings;
+    new Setting(containerEl).setName(t.capabilitiesHeading).setHeading();
 
     for (const plugin of this.host.listDiagramPlugins()) {
+      const localized = t.plugins[plugin.id];
       new Setting(containerEl)
-        .setName(plugin.name)
-        .setDesc(plugin.description)
+        .setName(localized?.name ?? plugin.name)
+        .setDesc(localized?.description ?? plugin.description)
         .addToggle((toggle) => {
           toggle.setValue(this.host.settings.enabledPlugins[plugin.id] !== false);
           toggle.onChange(async (value) => {
@@ -654,12 +739,13 @@ export class XMermaidSettingTab extends PluginSettingTab {
   private addAtomDropdown(
     containerEl: HTMLElement,
     label: string,
+    fromPresetLabel: string,
     options: Array<[string, string]>,
     currentValue: string | undefined,
     assign: (value: string) => void
   ): void {
     new Setting(containerEl).setName(label).addDropdown((dropdown) => {
-      dropdown.addOption("", "From preset");
+      dropdown.addOption("", fromPresetLabel);
       for (const [id, name] of options) {
         dropdown.addOption(id, name);
       }

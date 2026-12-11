@@ -1,14 +1,21 @@
 import type { App } from "obsidian";
 import type { DiagramContext, DiagramPlugin } from "../../core/types.ts";
+import { getMessages } from "../../i18n/index.ts";
 import { createUiIcon } from "../../ui/icons.ts";
 import { FullscreenDiagramModal } from "./fullscreen-modal.ts";
-import { calculateViewportLayout, type ViewportCalcResult } from "./layout-math.ts";
+import {
+  calculateStageFit,
+  calculateViewportLayout,
+  type ViewportCalcResult
+} from "./layout-math.ts";
 
 interface ViewportState {
   zoom: number;
   panX: number;
   panY: number;
+  appliedOffsetLeft: number;
   userAdjusted: boolean;
+  hasPanned: boolean;
   wheelZoomActive: boolean;
   lastLayout: ViewportCalcResult | null;
   zoomLabelEl: HTMLButtonElement | null;
@@ -47,8 +54,31 @@ export class ViewportPlugin implements DiagramPlugin {
 
   onLayout(ctx: DiagramContext): void {
     const state = this.ensureState(ctx);
-    const layout = this.computeLayout(ctx);
-    if (!layout) {
+    const viewBoxAttr = ctx.svgEl.getAttribute("viewBox");
+    if (viewBoxAttr) {
+      const parts = viewBoxAttr
+        .trim()
+        .split(/[\s,]+/)
+        .map((n) => Number.parseFloat(n));
+      if (
+        parts.length === 4 &&
+        parts.every((n) => Number.isFinite(n)) &&
+        parts[2] > 0 &&
+        parts[3] > 0 &&
+        (Math.abs(parts[2] - ctx.metrics.width) > 1 ||
+          Math.abs(parts[3] - ctx.metrics.height) > 1)
+      ) {
+        ctx.metrics = {
+          viewBoxMinX: parts[0],
+          viewBoxMinY: parts[1],
+          width: parts[2],
+          height: parts[3]
+        };
+      }
+    }
+
+    const computed = this.computeLayout(ctx);
+    if (!computed) {
       if (state.layoutRetries < 6 && state.layoutRetryRaf === null) {
         state.layoutRetries++;
         state.layoutRetryRaf = window.requestAnimationFrame(() => {
@@ -61,24 +91,55 @@ export class ViewportPlugin implements DiagramPlugin {
       return;
     }
 
+    const { layout, paneContentLeft, paneWidth } = computed;
     state.layoutRetries = 0;
     state.lastLayout = layout;
 
     ctx.breakoutEl.classList.add("xmr-breakout-active");
     ctx.breakoutEl.setCssProps({
-      "--xmr-breakout-width": `${layout.shellWidth}px`,
-      "--xmr-breakout-offset": `${layout.offsetLeft}px`
+      "--xmr-breakout-width": `${layout.shellWidth}px`
     });
+    if (ctx.settings.breakoutEnabled) {
+      const breakoutRect = ctx.breakoutEl.getBoundingClientRect();
+      const targetLeft = Math.max(
+        paneContentLeft + 24,
+        paneContentLeft + (paneWidth - layout.shellWidth) / 2
+      );
+      const exactOffset =
+        breakoutRect.width > 0
+          ? Math.round(targetLeft - (breakoutRect.left - state.appliedOffsetLeft)) || 0
+          : layout.offsetLeft;
+      ctx.breakoutEl.setCssProps({
+        "--xmr-breakout-offset": `${exactOffset}px`
+      });
+      state.appliedOffsetLeft = exactOffset;
+    } else {
+      ctx.breakoutEl.setCssProps({
+        "--xmr-breakout-offset": "0px"
+      });
+      state.appliedOffsetLeft = 0;
+    }
+    ctx.stageEl.classList.add("xmr-viewport-managed");
     ctx.stageEl.setCssProps({
       height: `${layout.stageHeight}px`
     });
+    ctx.canvasEl.setCssProps({
+      width: `${ctx.metrics.width}px`,
+      height: `${ctx.metrics.height}px`
+    });
 
+    const svgStyle = ctx.svgEl.getAttribute("style") ?? "";
+    if (/max-width|transform/i.test(svgStyle)) {
+      ctx.svgEl.removeAttribute("style");
+    }
     ctx.svgEl.setAttribute("width", String(ctx.metrics.width));
     ctx.svgEl.setAttribute("height", String(ctx.metrics.height));
     ctx.svgEl.classList.add("xmr-svg-canvas");
     ctx.svgEl.setCssProps({
       width: `${ctx.metrics.width}px`,
-      height: `${ctx.metrics.height}px`
+      height: `${ctx.metrics.height}px`,
+      "--xmr-svg-width": `${ctx.metrics.width}px`,
+      "--xmr-svg-height": `${ctx.metrics.height}px`
     });
 
     if (!state.userAdjusted) {
@@ -94,15 +155,28 @@ export class ViewportPlugin implements DiagramPlugin {
   onInteract(ctx: DiagramContext): void {
     const state = this.ensureState(ctx);
     const scrollContainer = findScrollContainer(ctx.hostEl);
+    const breakoutParent = ctx.breakoutEl.parentElement;
 
     let lastPaneWidth = scrollContainer.clientWidth;
+    let lastParentWidth = breakoutParent?.getBoundingClientRect().width ?? 0;
+    let lastParentLeft = breakoutParent?.getBoundingClientRect().left ?? 0;
     let rafResize: number | null = null;
     const resizeObserver = new ResizeObserver(() => {
       const nextWidth = scrollContainer.clientWidth;
       if (nextWidth < 200) return;
-      const threshold = state.lastLayout ? 20 : 2;
-      if (Math.abs(nextWidth - lastPaneWidth) < threshold) return;
+      const parentRect = breakoutParent?.getBoundingClientRect();
+      const nextParentWidth = parentRect?.width ?? 0;
+      const nextParentLeft = parentRect?.left ?? 0;
+      if (
+        Math.abs(nextWidth - lastPaneWidth) < 2 &&
+        Math.abs(nextParentWidth - lastParentWidth) < 2 &&
+        Math.abs(nextParentLeft - lastParentLeft) < 2
+      ) {
+        return;
+      }
       lastPaneWidth = nextWidth;
+      lastParentWidth = nextParentWidth;
+      lastParentLeft = nextParentLeft;
       if (rafResize !== null) window.cancelAnimationFrame(rafResize);
       this.cancelAnimateTransform(ctx, state);
       rafResize = window.requestAnimationFrame(() => {
@@ -111,6 +185,9 @@ export class ViewportPlugin implements DiagramPlugin {
       });
     });
     resizeObserver.observe(scrollContainer);
+    if (breakoutParent && breakoutParent !== scrollContainer) {
+      resizeObserver.observe(breakoutParent);
+    }
 
     const postMountRaf = window.requestAnimationFrame(() => {
       if (ctx.hostEl.isConnected) {
@@ -156,6 +233,7 @@ export class ViewportPlugin implements DiagramPlugin {
       }
       if (dragging) {
         state.userAdjusted = true;
+        state.hasPanned = true;
         state.panX = originPanX + dx;
         state.panY = originPanY + dy;
         this.applyTransform(ctx, state);
@@ -195,13 +273,23 @@ export class ViewportPlugin implements DiagramPlugin {
       const rect = ctx.stageEl.getBoundingClientRect();
       const factor = evt.deltaY < 0 ? 1.1 : 1 / 1.1;
       const nextZoom = clampZoom(state.zoom * factor);
-      const cursorX = evt.clientX - rect.left;
-      const cursorY = evt.clientY - rect.top;
-      const ratio = nextZoom / state.zoom;
+      const scaledW = ctx.metrics.width * nextZoom;
+      const scaledH = ctx.metrics.height * nextZoom;
 
       state.userAdjusted = true;
-      state.panX = cursorX - (cursorX - state.panX) * ratio;
-      state.panY = cursorY - (cursorY - state.panY) * ratio;
+      if (!state.hasPanned && nextZoom < state.zoom && scaledW <= rect.width && scaledH <= rect.height) {
+        state.panX = Math.round((rect.width - scaledW) / 2);
+        state.panY = Math.round((rect.height - scaledH) / 2);
+      } else {
+        if (nextZoom > state.zoom) {
+          state.hasPanned = true;
+        }
+        const cursorX = evt.clientX - rect.left;
+        const cursorY = evt.clientY - rect.top;
+        const ratio = nextZoom / state.zoom;
+        state.panX = cursorX - (cursorX - state.panX) * ratio;
+        state.panY = cursorY - (cursorY - state.panY) * ratio;
+      }
       state.zoom = nextZoom;
       this.applyTransform(ctx, state);
       this.persistState(ctx, state);
@@ -267,6 +355,7 @@ export class ViewportPlugin implements DiagramPlugin {
       if (Math.abs(deltaX) < 2 && Math.abs(deltaY) < 2) return;
 
       state.userAdjusted = true;
+      state.hasPanned = true;
       state.panX += deltaX;
       state.panY += deltaY;
       this.animateNextTransform(ctx, state);
@@ -306,20 +395,32 @@ export class ViewportPlugin implements DiagramPlugin {
   }
 
   onDestroy(ctx: DiagramContext): void {
+    const state = ctx.getPluginState<ViewportState>(STATE_KEY);
+    if (state) {
+      state.appliedOffsetLeft = 0;
+    }
     ctx.breakoutEl.classList.remove("xmr-breakout-active");
     ctx.breakoutEl.setCssProps({
       "--xmr-breakout-width": "",
       "--xmr-breakout-offset": ""
     });
     ctx.stageEl.setCssProps({ height: "" });
-    ctx.stageEl.classList.remove("is-pannable", "is-panning", "has-overflow-left", "has-overflow-right");
+    ctx.stageEl.classList.remove(
+      "xmr-viewport-managed",
+      "is-pannable",
+      "is-panning",
+      "has-overflow-left",
+      "has-overflow-right"
+    );
     delete ctx.hostEl.dataset.xmrWheelLock;
     ctx.canvasEl.classList.remove("is-animating");
-    ctx.canvasEl.setCssProps({ transform: "" });
+    ctx.canvasEl.setCssProps({ width: "", height: "", transform: "" });
     ctx.svgEl.classList.remove("xmr-svg-canvas");
     ctx.svgEl.setCssProps({
       width: "",
-      height: ""
+      height: "",
+      "--xmr-svg-width": "",
+      "--xmr-svg-height": ""
     });
   }
 
@@ -331,7 +432,9 @@ export class ViewportPlugin implements DiagramPlugin {
         zoom: saved?.zoom ?? 1,
         panX: saved?.panX ?? 0,
         panY: saved?.panY ?? 0,
+        appliedOffsetLeft: 0,
         userAdjusted: saved?.userAdjusted ?? false,
+        hasPanned: false,
         wheelZoomActive: saved?.wheelZoomActive ?? ctx.settings.wheelZoomByDefault,
         lastLayout: null,
         zoomLabelEl: null,
@@ -356,35 +459,58 @@ export class ViewportPlugin implements DiagramPlugin {
     });
   }
 
-  private computeLayout(ctx: DiagramContext): ViewportCalcResult | null {
+  private computeLayout(
+    ctx: DiagramContext
+  ): { layout: ViewportCalcResult; paneContentLeft: number; paneWidth: number } | null {
     const paneEl = ctx.breakoutEl.closest<HTMLElement>(".markdown-preview-view, .cm-scroller");
-    const colEl =
-      ctx.breakoutEl.closest<HTMLElement>(".cm-content, .markdown-preview-sizer") ??
-      ctx.breakoutEl.parentElement;
+    const parentEl = ctx.breakoutEl.parentElement;
+    if (!paneEl || !parentEl) {
+      return null;
+    }
 
-    const paneWidth = paneEl ? paneEl.clientWidth : 0;
-    const paneRect = paneEl?.getBoundingClientRect();
-    const colRect = colEl?.getBoundingClientRect();
+    const paneWidth = paneEl.clientWidth;
+    const paneRect = paneEl.getBoundingClientRect();
+    const parentRect = parentEl.getBoundingClientRect();
 
-    if (paneWidth < 200 || !colRect || colRect.width < 100) {
+    if (paneWidth < 200 || parentRect.width < 100) {
+      return null;
+    }
+
+    const paneStyle = window.getComputedStyle(paneEl);
+    const paneBorderL = Number.parseFloat(paneStyle.borderLeftWidth) || 0;
+    const paneContentLeft = paneRect.left + paneBorderL;
+
+    const parentStyle = window.getComputedStyle(parentEl);
+    const padL = Number.parseFloat(parentStyle.paddingLeft) || 0;
+    const padR = Number.parseFloat(parentStyle.paddingRight) || 0;
+    const borderL = Number.parseFloat(parentStyle.borderLeftWidth) || 0;
+    const borderR = Number.parseFloat(parentStyle.borderRightWidth) || 0;
+    const parentContentLeft = parentRect.left + borderL + padL;
+    const parentContentWidth = parentRect.width - borderL - borderR - padL - padR;
+
+    if (parentContentWidth < 100) {
       return null;
     }
 
     const paddingPx = ctx.resolvedStyle?.geometry.canvasPadding ?? 20;
 
-    return calculateViewportLayout({
-      svgWidth: ctx.metrics.width,
-      svgHeight: ctx.metrics.height,
-      lineWidth: colRect.width,
-      paneWidth,
-      breakoutEnabled: ctx.settings.breakoutEnabled,
-      maxWidthPx: ctx.settings.maxWidthPx,
-      minHeightPx: ctx.settings.minHeightPx,
-      minScale: ctx.settings.minScale,
-      paddingPx,
-      paneLeftPx: paneRect?.left,
-      parentLeftPx: colRect.left
-    });
+    return {
+      layout: calculateViewportLayout({
+        svgWidth: ctx.metrics.width,
+        svgHeight: ctx.metrics.height,
+        lineWidth: parentContentWidth,
+        paneWidth,
+        breakoutEnabled: ctx.settings.breakoutEnabled,
+        maxWidthPx: ctx.settings.maxWidthPx,
+        minHeightPx: ctx.settings.minHeightPx,
+        minScale: ctx.settings.minScale,
+        paddingPx,
+        paneLeftPx: paneContentLeft,
+        parentLeftPx: parentContentLeft
+      }),
+      paneContentLeft,
+      paneWidth
+    };
   }
 
   private animateNextTransform(ctx: DiagramContext, state: ViewportState): void {
@@ -423,13 +549,20 @@ export class ViewportPlugin implements DiagramPlugin {
   }
 
   private zoomAroundCenter(ctx: DiagramContext, state: ViewportState, nextZoomRaw: number): void {
-    const cx = ctx.stageEl.clientWidth / 2;
-    const cy = ctx.stageEl.clientHeight / 2;
+    const stageW = ctx.stageEl.clientWidth || state.lastLayout?.shellWidth || 640;
+    const stageH = ctx.stageEl.clientHeight || state.lastLayout?.stageHeight || 320;
     const nextZoom = clampZoom(nextZoomRaw);
-    const ratio = nextZoom / state.zoom;
     state.userAdjusted = true;
-    state.panX = cx - (cx - state.panX) * ratio;
-    state.panY = cy - (cy - state.panY) * ratio;
+    if (!state.hasPanned) {
+      state.panX = Math.round((stageW - ctx.metrics.width * nextZoom) / 2);
+      state.panY = Math.round((stageH - ctx.metrics.height * nextZoom) / 2);
+    } else {
+      const cx = stageW / 2;
+      const cy = stageH / 2;
+      const ratio = nextZoom / state.zoom;
+      state.panX = cx - (cx - state.panX) * ratio;
+      state.panY = cy - (cy - state.panY) * ratio;
+    }
     state.zoom = nextZoom;
     this.animateNextTransform(ctx, state);
     this.applyTransform(ctx, state);
@@ -451,14 +584,15 @@ export class ViewportPlugin implements DiagramPlugin {
       id: "viewport-controls",
       order: 30,
       render: (container) => {
+        const tb = getMessages(ctx.settings.uiLanguage).toolbar;
         const group = container.createDiv({ cls: "xmr-toolbar-group" });
 
         const outBtn = group.createEl("button", {
           cls: "xmr-toolbar-btn xmr-btn-icon-only",
           attr: {
             type: "button",
-            title: "缩小",
-            "aria-label": "缩小"
+            title: tb.zoomOut,
+            "aria-label": tb.zoomOut
           }
         });
         outBtn.appendChild(createUiIcon("zoom-out"));
@@ -469,12 +603,13 @@ export class ViewportPlugin implements DiagramPlugin {
           text: `${Math.round(state.zoom * 100)}%`,
           attr: {
             type: "button",
-            title: "重置缩放",
-            "aria-label": "重置缩放"
+            title: tb.resetZoom,
+            "aria-label": tb.resetZoom
           }
         });
         resetBtn.addEventListener("click", () => {
           state.userAdjusted = false;
+          state.hasPanned = false;
           this.animateNextTransform(ctx, state);
           this.onLayout(ctx);
           this.persistState(ctx, state);
@@ -485,8 +620,8 @@ export class ViewportPlugin implements DiagramPlugin {
           cls: "xmr-toolbar-btn xmr-btn-icon-only",
           attr: {
             type: "button",
-            title: "放大",
-            "aria-label": "放大"
+            title: tb.zoomIn,
+            "aria-label": tb.zoomIn
           }
         });
         inBtn.appendChild(createUiIcon("zoom-in"));
@@ -496,22 +631,29 @@ export class ViewportPlugin implements DiagramPlugin {
           cls: "xmr-toolbar-btn xmr-btn-icon-only",
           attr: {
             type: "button",
-            title: "适配画布",
-            "aria-label": "适配画布"
+            title: tb.fitDiagram,
+            "aria-label": tb.fitDiagram
           }
         });
         fitBtn.appendChild(createUiIcon("fit"));
         fitBtn.addEventListener("click", () => {
-          const layout = state.lastLayout ?? this.computeLayout(ctx);
+          const layout = state.lastLayout ?? this.computeLayout(ctx)?.layout;
           if (!layout) return;
           const paddingPx = ctx.resolvedStyle?.geometry.canvasPadding ?? 20;
-          const fit = clampZoom(layout.fitScale);
+          const stageW = ctx.stageEl.clientWidth || layout.shellWidth;
+          const stageH = ctx.stageEl.clientHeight || layout.stageHeight;
+          const fit = calculateStageFit({
+            svgWidth: ctx.metrics.width,
+            svgHeight: ctx.metrics.height,
+            stageWidth: stageW,
+            stageHeight: stageH,
+            paddingPx
+          });
           state.userAdjusted = true;
-          state.zoom = fit;
-          state.panX = Math.round(
-            paddingPx + Math.max(0, (layout.innerWidth - ctx.metrics.width * fit) / 2)
-          );
-          state.panY = paddingPx;
+          state.hasPanned = false;
+          state.zoom = fit.zoom;
+          state.panX = fit.panX;
+          state.panY = fit.panY;
           this.animateNextTransform(ctx, state);
           this.applyTransform(ctx, state);
           this.persistState(ctx, state);
@@ -523,7 +665,7 @@ export class ViewportPlugin implements DiagramPlugin {
         });
         wheelBtn.appendChild(createUiIcon("wheel"));
         const syncWheelBtn = (on: boolean): void => {
-          const label = on ? "滚轮缩放：开" : "滚轮缩放：关";
+          const label = on ? tb.wheelZoomOn : tb.wheelZoomOff;
           wheelBtn.classList.toggle("is-active", on);
           wheelBtn.title = label;
           wheelBtn.setAttribute("aria-label", label);
@@ -541,8 +683,8 @@ export class ViewportPlugin implements DiagramPlugin {
           cls: "xmr-toolbar-btn xmr-btn-icon-only",
           attr: {
             type: "button",
-            title: "全屏",
-            "aria-label": "全屏"
+            title: tb.fullscreen,
+            "aria-label": tb.fullscreen
           }
         });
         fsBtn.appendChild(createUiIcon("fullscreen"));

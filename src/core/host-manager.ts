@@ -344,24 +344,113 @@ export class HostManager {
     const diagramType: DiagramType = this.adapter.detectDiagramType(source, svgEl);
     const metrics: SvgMetrics = this.adapter.extractSvgMetrics(svgEl);
 
-    // Hide Obsidian 1.15+ native inner zoom controls & neutralize any intermediate wrapper transforms
-    const hiddenNativeEls: Element[] = [];
+    // Detach Obsidian 1.15+ native inner zoom controls & strip intermediate wrapper inline styles
     const resetWrapperEls: Element[] = [];
-    for (const child of Array.from(mermaidEl.children)) {
-      if (child !== svgEl && !child.contains(svgEl)) {
-        child.classList.add("xmr-hidden-native-ui");
-        hiddenNativeEls.push(child);
+    const detachedNativeEls: Array<{ el: Element; parent: Node; nextSibling: Node | null }> = [];
+    const savedStyles: Array<{ el: Element; origStyle: string | null }> = [];
+    const recordedStyleEls = new WeakSet<Element>();
+    const wrapperSet = new WeakSet<Element>();
+    wrapperSet.add(mermaidEl);
+
+    const recordAndStripStyle = (el: Element): void => {
+      if (!recordedStyleEls.has(el)) {
+        recordedStyleEls.add(el);
+        savedStyles.push({
+          el,
+          origStyle: el.getAttribute("style")
+        });
       }
-    }
-    let walker: HTMLElement | null = svgEl.parentElement;
-    while (walker && walker !== mermaidEl) {
-      walker.classList.add("xmr-native-wrapper-reset");
-      resetWrapperEls.push(walker);
-      walker = walker.parentElement;
-    }
+      if (el.hasAttribute("style")) {
+        el.removeAttribute("style");
+      }
+    };
+
+    // Strip any pre-existing Pele inline styles (max-width / transform / width) on svgEl once on mount
+    recordAndStripStyle(svgEl);
+
+    const sanitizeNativeMermaidTree = (): void => {
+      const containers: HTMLElement[] = [mermaidEl];
+      let walker: HTMLElement | null = svgEl.parentElement;
+      while (walker && walker !== mermaidEl) {
+        wrapperSet.add(walker);
+        walker.classList.add("xmr-native-wrapper-reset");
+        if (!resetWrapperEls.includes(walker)) {
+          resetWrapperEls.push(walker);
+        }
+        containers.push(walker);
+        walker = walker.parentElement;
+      }
+
+      recordAndStripStyle(mermaidEl);
+      for (let i = 1; i < containers.length; i++) {
+        recordAndStripStyle(containers[i]);
+      }
+
+      for (const container of containers) {
+        for (const child of Array.from(container.children)) {
+          if (child === svgEl || child.contains(svgEl)) continue;
+          const tag = child.tagName.toLowerCase();
+          if (tag === "style" || tag === "link" || tag === "svg") continue;
+          child.classList.add("xmr-hidden-native-ui");
+          detachedNativeEls.push({
+            el: child,
+            parent: container,
+            nextSibling: child.nextSibling
+          });
+          container.removeChild(child);
+        }
+      }
+    };
+
+    sanitizeNativeMermaidTree();
+
+    const nativeGuardObserver = new MutationObserver((mutations) => {
+      let needsSweep = false;
+      for (const mutation of mutations) {
+        if (mutation.type === "childList" && mutation.addedNodes.length > 0) {
+          needsSweep = true;
+        } else if (
+          mutation.type === "attributes" &&
+          mutation.attributeName === "style" &&
+          mutation.target instanceof Element &&
+          wrapperSet.has(mutation.target) &&
+          mutation.target.hasAttribute("style")
+        ) {
+          recordAndStripStyle(mutation.target);
+        }
+      }
+      if (needsSweep) {
+        sanitizeNativeMermaidTree();
+      }
+    });
+    nativeGuardObserver.observe(mermaidEl, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style"]
+    });
+
     cleanups.push(() => {
-      for (const el of hiddenNativeEls) el.classList.remove("xmr-hidden-native-ui");
+      nativeGuardObserver.disconnect();
       for (const el of resetWrapperEls) el.classList.remove("xmr-native-wrapper-reset");
+      for (const item of savedStyles) {
+        if (item.origStyle === null) {
+          item.el.removeAttribute("style");
+        } else {
+          item.el.setAttribute("style", item.origStyle);
+        }
+      }
+      for (let i = detachedNativeEls.length - 1; i >= 0; i--) {
+        const item = detachedNativeEls[i];
+        item.el.classList.remove("xmr-hidden-native-ui");
+        if (item.parent.isConnected) {
+          const ref =
+            item.nextSibling && item.nextSibling.parentNode === item.parent
+              ? item.nextSibling
+              : null;
+          item.parent.insertBefore(item.el, ref);
+        }
+      }
       this.unmarkDiagramAncestors(markedAncestors);
       if (breakoutEl !== hostEl) {
         breakoutEl.classList.remove("xmr-breakout-host", "xmr-breakout-active");

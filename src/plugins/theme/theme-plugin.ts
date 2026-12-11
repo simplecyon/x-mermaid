@@ -5,6 +5,7 @@ import {
   type Box2D
 } from "../../core/graph-topology.ts";
 import type { DiagramContext, DiagramPlugin } from "../../core/types.ts";
+import { getMessages } from "../../i18n/index.ts";
 import type { StyleRegistry } from "../../styles/composer.ts";
 import {
   extractFlowchartNodeId,
@@ -121,11 +122,12 @@ export class ThemePlugin implements DiagramPlugin {
       id: "theme-preset",
       order: 10,
       render: (container) => {
+        const switchLabel = getMessages(ctx.settings.uiLanguage).toolbar.switchPreset;
         const select = container.createEl("select", {
           cls: "xmr-toolbar-select",
           attr: {
-            title: "切换主题",
-            "aria-label": "切换主题"
+            title: switchLabel,
+            "aria-label": switchLabel
           }
         });
 
@@ -221,7 +223,8 @@ export class ThemePlugin implements DiagramPlugin {
         t.classList.remove(
           "xmr-cluster-title",
           "xmr-cluster-title-tight",
-          "xmr-cluster-title-truncated"
+          "xmr-cluster-title-truncated",
+          "xmr-cluster-title-sized"
         );
         t.removeAttribute("data-xmr-full-title");
         if (item.origX === null || item.origX === undefined) t.removeAttribute("x");
@@ -780,7 +783,8 @@ export class ThemePlugin implements DiagramPlugin {
       const baseFontSize = Number.isFinite(computedFs) && computedFs > 0 ? computedFs : 13;
 
       const measureWidth = (candidate: string, fontSize: number, tighten: boolean): number => {
-        textEl.setCssProps({ "font-size": `${fontSize}px` });
+        textEl.classList.add("xmr-cluster-title-sized");
+        textEl.setCssProps({ "--xmr-cluster-font-size": `${fontSize}px` });
         textEl.classList.toggle("xmr-cluster-title-tight", tighten);
         textEl.textContent = candidate;
         let len = 0;
@@ -816,8 +820,10 @@ export class ThemePlugin implements DiagramPlugin {
 
       textEl.setAttribute("text-anchor", plan.anchor);
       textEl.setAttribute("dominant-baseline", "central");
+      const needsResize = Math.abs(plan.fontSize - baseFontSize) > 0.05;
+      textEl.classList.toggle("xmr-cluster-title-sized", needsResize);
       textEl.setCssProps({
-        "font-size": Math.abs(plan.fontSize - baseFontSize) > 0.05 ? `${plan.fontSize}px` : ""
+        "--xmr-cluster-font-size": needsResize ? `${plan.fontSize}px` : ""
       });
 
       textEl.classList.add("xmr-cluster-title");

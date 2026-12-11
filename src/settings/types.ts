@@ -1,6 +1,7 @@
 import type { XMermaidSettings } from "../core/types.ts";
 
 export const DEFAULT_SETTINGS: XMermaidSettings = {
+  uiLanguage: "auto",
   presetId: "editorial-warm",
   enableAtomOverrides: false,
   atomOverrides: {},

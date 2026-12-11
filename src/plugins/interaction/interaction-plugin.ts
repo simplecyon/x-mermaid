@@ -8,6 +8,7 @@ import {
   type FlowchartGraph
 } from "../../core/graph-topology.ts";
 import type { DiagramContext, DiagramPlugin } from "../../core/types.ts";
+import { getMessages } from "../../i18n/index.ts";
 import {
   extractFlowchartNodeId,
   findFlowchartNodeByLabelText
@@ -355,7 +356,8 @@ export class InteractionPlugin implements DiagramPlugin {
       order: 25,
       render: (container) => {
         const syncFocusBtnUi = (targetBtn: HTMLButtonElement, isActive: boolean): void => {
-          const label = isActive ? "居中聚焦：开" : "居中聚焦：关";
+          const tb = getMessages(ctx.settings.uiLanguage).toolbar;
+          const label = isActive ? tb.focusCenterOn : tb.focusCenterOff;
           targetBtn.classList.toggle("is-active", isActive);
           targetBtn.title = label;
           targetBtn.setAttribute("aria-label", label);
@@ -649,7 +651,7 @@ export class InteractionPlugin implements DiagramPlugin {
           title: labelText || nodeId,
           focusCenterActive: ctx.settings.focusCenterMode,
           onCenterTarget: () => toggleFocusCenter(nodeEl),
-          editLabel: this.readOnly ? undefined : "编辑",
+          editLabel: this.readOnly ? undefined : getMessages(ctx.settings.uiLanguage).selectionBar.editNode,
           onEdit: this.readOnly
             ? undefined
             : () => {
@@ -743,10 +745,15 @@ export class InteractionPlugin implements DiagramPlugin {
         {
           kind: "cluster",
           title: title || clusterId,
-          badge: `${cn.memberNodeIds.size}节点 · ${cn.crossEdgeIndices.size}跨组`,
+          badge: getMessages(ctx.settings.uiLanguage).selectionBar.clusterBadge(
+            cn.memberNodeIds.size,
+            cn.crossEdgeIndices.size
+          ),
           focusCenterActive: ctx.settings.focusCenterMode,
           onCenterTarget: () => toggleFocusCenter(clusterEl),
-          editLabel: this.readOnly ? undefined : "编辑标题",
+          editLabel: this.readOnly
+            ? undefined
+            : getMessages(ctx.settings.uiLanguage).selectionBar.editCluster,
           onEdit: this.readOnly
             ? undefined
             : () => {
@@ -1083,13 +1090,14 @@ export class InteractionPlugin implements DiagramPlugin {
     const onSettingsChanged = (): void => {
       const active = Boolean(ctx.settings.focusCenterMode);
       if (state.focusModeBtnEl && state.focusModeBtnEl.isConnected) {
-        const label = active ? "居中聚焦：开" : "居中聚焦：关";
+        const tb = getMessages(ctx.settings.uiLanguage).toolbar;
+        const label = active ? tb.focusCenterOn : tb.focusCenterOff;
         state.focusModeBtnEl.classList.toggle("is-active", active);
         state.focusModeBtnEl.title = label;
         state.focusModeBtnEl.setAttribute("aria-label", label);
         state.focusModeBtnEl.setAttribute("aria-pressed", String(active));
       }
-      state.barController.setFocusCenterActive(active);
+      state.barController.setFocusCenterActive(active, ctx.settings.uiLanguage);
     };
 
     const onViewportTransform = (): void => {

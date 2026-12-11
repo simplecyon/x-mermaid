@@ -1,12 +1,17 @@
-import { Notice, Plugin } from "obsidian";
+import { getLanguage, Notice, Plugin, requireApiVersion } from "obsidian";
 import { NativeMermaidAdapter } from "./adapters/native-mermaid.ts";
 import { HostManager } from "./core/host-manager.ts";
 import { DiagramPipeline } from "./core/pipeline.ts";
-import type { DiagramPlugin, XMermaidSettings } from "./core/types.ts";
+import type { DiagramPlugin, UiLanguageSetting, XMermaidSettings } from "./core/types.ts";
+import { getMessages, setHostLocaleDetector } from "./i18n/index.ts";
 import { createDefaultPlugins } from "./plugins/registry.ts";
 import { XMermaidSettingTab, type SettingsHostPlugin } from "./settings/settings-tab.ts";
 import { DEFAULT_SETTINGS } from "./settings/types.ts";
 import { parseCustomPresetsJson, StyleRegistry } from "./styles/composer.ts";
+
+function sanitizeUiLanguage(raw: unknown): UiLanguageSetting {
+  return raw === "en" || raw === "zh" || raw === "auto" ? raw : "auto";
+}
 
 export default class XMermaidRenderPlugin extends Plugin implements SettingsHostPlugin {
   settings: XMermaidSettings = { ...DEFAULT_SETTINGS };
@@ -17,6 +22,17 @@ export default class XMermaidRenderPlugin extends Plugin implements SettingsHost
 
   async onload(): Promise<void> {
     await this.loadSettings();
+
+    setHostLocaleDetector(() => {
+      if (requireApiVersion("1.8.7")) {
+        return getLanguage();
+      }
+      try {
+        return window.localStorage?.getItem("language") ?? navigator.language;
+      } catch {
+        return navigator.language;
+      }
+    });
 
     const parsedCustom = parseCustomPresetsJson(this.settings.customPresetsJson);
     if (!parsedCustom.error) {
@@ -37,34 +53,36 @@ export default class XMermaidRenderPlugin extends Plugin implements SettingsHost
 
     this.addSettingTab(new XMermaidSettingTab(this.app, this));
 
+    const initialMessages = getMessages(this.settings.uiLanguage);
+
     this.addCommand({
       id: "toggle-flowing-motion",
-      name: "Toggle flowing edge animation",
+      name: initialMessages.commands.toggleMotion,
       callback: async () => {
         const nextEnabled = !this.settings.motionEnabled;
         this.settings.motionEnabled = nextEnabled;
         this.settings.motionMode = nextEnabled ? "all" : "off";
         await this.saveSettings();
         this.broadcastSettingsChange();
-        new Notice(`x-mermaid: Flow animation ${nextEnabled ? "on" : "off"}`);
+        new Notice(getMessages(this.settings.uiLanguage).notices.motionState(nextEnabled));
       }
     });
 
     this.addCommand({
       id: "toggle-focus-center-mode",
-      name: "Toggle focus center mode",
+      name: initialMessages.commands.toggleFocusCenter,
       callback: async () => {
         const nextEnabled = !this.settings.focusCenterMode;
         this.settings.focusCenterMode = nextEnabled;
         await this.saveSettings();
         this.broadcastSettingsChange();
-        new Notice(`x-mermaid: Focus center mode ${nextEnabled ? "on" : "off"}`);
+        new Notice(getMessages(this.settings.uiLanguage).notices.focusCenterState(nextEnabled));
       }
     });
 
     this.addCommand({
       id: "cycle-visual-preset",
-      name: "Cycle visual style preset",
+      name: initialMessages.commands.cyclePreset,
       callback: async () => {
         const presets = this.styleRegistry.listPresets();
         if (presets.length === 0) return;
@@ -73,7 +91,7 @@ export default class XMermaidRenderPlugin extends Plugin implements SettingsHost
         this.settings.presetId = nextPreset.id;
         await this.saveSettings();
         this.refreshAllDiagrams();
-        new Notice(`x-mermaid: Preset "${nextPreset.name}"`);
+        new Notice(getMessages(this.settings.uiLanguage).notices.presetChanged(nextPreset.name));
       }
     });
   }
@@ -115,6 +133,7 @@ export default class XMermaidRenderPlugin extends Plugin implements SettingsHost
     this.settings = {
       ...DEFAULT_SETTINGS,
       ...(loaded ?? {}),
+      uiLanguage: sanitizeUiLanguage(loaded?.uiLanguage),
       motionEnabled: derivedMotionEnabled,
       motionMode: derivedMotionEnabled ? "all" : "off",
       focusCenterMode: Boolean(loaded?.focusCenterMode),

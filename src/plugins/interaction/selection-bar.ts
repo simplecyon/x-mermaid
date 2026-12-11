@@ -1,4 +1,5 @@
-import type { DiagramContext } from "../../core/types.ts";
+import type { DiagramContext, UiLanguageSetting } from "../../core/types.ts";
+import { getMessages } from "../../i18n/index.ts";
 import { createUiIcon } from "../../ui/icons.ts";
 import { computeFloatingBarPosition } from "./bar-placement.ts";
 
@@ -46,7 +47,8 @@ export class SelectionBarController {
     }
 
     bar.replaceChildren();
-    bar.setAttribute("aria-label", model.title || "元素操作");
+    const msgs = getMessages(ctx.settings.uiLanguage);
+    bar.setAttribute("aria-label", model.title || msgs.selectionBar.fallbackAria);
 
     // 1. Summary badge (for clusters)
     if (model.badge) {
@@ -57,7 +59,7 @@ export class SelectionBarController {
     // 2. Global focus center mode toggle
     if (model.onCenterTarget) {
       const active = Boolean(model.focusCenterActive);
-      const centerLabel = active ? "居中聚焦：开" : "居中聚焦：关";
+      const centerLabel = active ? msgs.toolbar.focusCenterOn : msgs.toolbar.focusCenterOff;
       const centerBtn = bar.createEl("button", {
         cls: `xmr-toolbar-btn xmr-btn-icon-only${active ? " is-active" : ""}`,
         attr: {
@@ -74,7 +76,7 @@ export class SelectionBarController {
 
     // 3. Edit button (omitted in read-only views such as fullscreen modal)
     if (model.onEdit) {
-      const editLabel = model.editLabel ?? "编辑";
+      const editLabel = model.editLabel ?? msgs.selectionBar.editNode;
       const editBtn = bar.createEl("button", {
         cls: "xmr-toolbar-btn xmr-btn-icon-only",
         attr: {
@@ -92,8 +94,8 @@ export class SelectionBarController {
       cls: "xmr-toolbar-btn xmr-btn-icon-only",
       attr: {
         type: "button",
-        title: "复制",
-        "aria-label": "复制"
+        title: msgs.selectionBar.copy,
+        "aria-label": msgs.selectionBar.copy
       }
     });
     let copyIcon = createUiIcon("copy", 12);
@@ -104,16 +106,16 @@ export class SelectionBarController {
           const checkIcon = createUiIcon("check", 12);
           copyIcon.replaceWith(checkIcon);
           copyIcon = checkIcon;
-          copyBtn.title = "已复制";
-          copyBtn.setAttribute("aria-label", "已复制");
+          copyBtn.title = msgs.selectionBar.copied;
+          copyBtn.setAttribute("aria-label", msgs.selectionBar.copied);
           copyBtn.classList.add("is-active");
           window.setTimeout(() => {
             if (!copyBtn.isConnected) return;
             const origIcon = createUiIcon("copy", 12);
             copyIcon.replaceWith(origIcon);
             copyIcon = origIcon;
-            copyBtn.title = "复制";
-            copyBtn.setAttribute("aria-label", "复制");
+            copyBtn.title = msgs.selectionBar.copy;
+            copyBtn.setAttribute("aria-label", msgs.selectionBar.copy);
             copyBtn.classList.remove("is-active");
           }, 1200);
         });
@@ -125,8 +127,8 @@ export class SelectionBarController {
       cls: "xmr-toolbar-btn xmr-btn-icon-only",
       attr: {
         type: "button",
-        title: "取消选中 (Esc)",
-        "aria-label": "取消选中"
+        title: msgs.selectionBar.clearSelectionTitle,
+        "aria-label": msgs.selectionBar.clearSelectionAria
       }
     });
     closeBtn.appendChild(createUiIcon("close", 12));
@@ -141,9 +143,10 @@ export class SelectionBarController {
     this.positionBar(ctx, this.barEl, targetEl);
   }
 
-  setFocusCenterActive(active: boolean): void {
+  setFocusCenterActive(active: boolean, uiLanguage: UiLanguageSetting = "auto"): void {
     if (!this.centerBtnEl || !this.centerBtnEl.isConnected) return;
-    const label = active ? "居中聚焦：开" : "居中聚焦：关";
+    const tb = getMessages(uiLanguage).toolbar;
+    const label = active ? tb.focusCenterOn : tb.focusCenterOff;
     this.centerBtnEl.classList.toggle("is-active", active);
     this.centerBtnEl.title = label;
     this.centerBtnEl.setAttribute("aria-label", label);

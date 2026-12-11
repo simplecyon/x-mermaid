@@ -1,6 +1,6 @@
-# x-mermaid
+# X-Mermaid
 
-An Obsidian plugin for Mermaid diagrams that combines composable visual themes, centered readable-width breakout with pan/zoom and fullscreen preview, flowing edge motion, click-to-highlight topology, and inline label editing with Markdown write-back.
+An Obsidian plugin for Mermaid diagrams that combines composable visual themes, centered readable-width breakout with pan/zoom and fullscreen preview, flowing edge motion, click-to-highlight topology, and inline label editing with Markdown write-back. Supports English and Simplified Chinese UI (`Auto`, `English`, `简体中文`).
 
 ## Features
 
@@ -27,12 +27,12 @@ An Obsidian plugin for Mermaid diagrams that combines composable visual themes, 
 ### From Obsidian Community Plugins
 1. Open **Settings → Community plugins** in Obsidian.
 2. Disable Restricted Mode if needed, then select **Browse**.
-3. Search for **x-mermaid**, click **Install**, and enable it.
+3. Search for **X-Mermaid**, click **Install**, and enable it.
 
 ### Manual Installation
 1. Download `main.js`, `manifest.json`, and `styles.css` from the latest [GitHub Release](https://github.com/simplecyon/x-mermaid/releases).
 2. Copy them into `<your-vault>/.obsidian/plugins/x-mermaid/`.
-3. Reload Obsidian and enable **x-mermaid** in **Settings → Community plugins**.
+3. Reload Obsidian and enable **X-Mermaid** in **Settings → Community plugins**.
 
 ## Usage & Shortcuts
 
@@ -44,7 +44,7 @@ An Obsidian plugin for Mermaid diagrams that combines composable visual themes, 
 
 ## Custom JSON Presets
 
-In **Settings → x-mermaid → Custom presets JSON**, add an array of preset objects supporting `extends`, atom IDs, and token overrides:
+In **Settings → X-Mermaid → Custom presets JSON**, add an array of preset objects supporting `extends`, atom IDs, and token overrides:
 
 ```json
 [

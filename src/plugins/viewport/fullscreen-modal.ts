@@ -1,6 +1,7 @@
 import { Modal, type App } from "obsidian";
 import { parseFlowchartGraph } from "../../core/graph-topology.ts";
 import type { DiagramContext, InteractionMode, XMermaidSettings } from "../../core/types.ts";
+import { getMessages } from "../../i18n/index.ts";
 import { createUiIcon } from "../../ui/icons.ts";
 import { InteractionPlugin } from "../interaction/interaction-plugin.ts";
 import { resolveEffectiveMotionEnabled } from "../motion/motion-plugin.ts";
@@ -17,10 +18,11 @@ function clampFullscreenZoom(value: number): number {
 }
 
 function formatDiagramMeta(ctx: DiagramContext): string {
+  const fs = getMessages(ctx.settings.uiLanguage).fullscreen;
   if (ctx.diagramType === "flowchart" && ctx.source.trim().length > 0) {
     const graph = parseFlowchartGraph(ctx.source);
     if (graph.nodes.size > 0) {
-      return `${graph.nodes.size} 节点 · ${graph.edges.length} 连线`;
+      return fs.meta(graph.nodes.size, graph.edges.length);
     }
   }
   return ctx.diagramType.toUpperCase();
@@ -32,6 +34,7 @@ export class FullscreenDiagramModal extends Modal {
   private panX = 24;
   private panY = 24;
   private userAdjusted = false;
+  private hasPanned = false;
   private fitRetries = 0;
   private fitRaf: number | null = null;
   private animTimer: number | null = null;
@@ -95,7 +98,8 @@ export class FullscreenDiagramModal extends Modal {
       shell.classList.toggle("xmr-motion-active", enabled);
       shell.dataset.xmrMotion = enabled ? "on" : "off";
       if (this.flowBtn) {
-        const label = enabled ? "连线流动：开" : "连线流动：关";
+        const tb = getMessages(this.ctx.settings.uiLanguage).toolbar;
+        const label = enabled ? tb.flowOn : tb.flowOff;
         this.flowBtn.classList.toggle("is-active", enabled);
         this.flowBtn.title = label;
         this.flowBtn.setAttribute("aria-label", label);
@@ -106,7 +110,8 @@ export class FullscreenDiagramModal extends Modal {
     const syncFocusButton = (): void => {
       if (this.focusBtn) {
         const active = Boolean(this.ctx.settings.focusCenterMode);
-        const label = active ? "居中聚焦：开" : "居中聚焦：关";
+        const tb = getMessages(this.ctx.settings.uiLanguage).toolbar;
+        const label = active ? tb.focusCenterOn : tb.focusCenterOff;
         this.focusBtn.classList.toggle("is-active", active);
         this.focusBtn.title = label;
         this.focusBtn.setAttribute("aria-label", label);
@@ -118,16 +123,23 @@ export class FullscreenDiagramModal extends Modal {
     const stageEl = shell.createDiv({ cls: "xmr-fullscreen-stage" });
     this.stageEl = stageEl;
     const canvasEl = stageEl.createDiv({ cls: "xmr-canvas" });
+    canvasEl.setCssProps({
+      width: `${this.ctx.metrics.width}px`,
+      height: `${this.ctx.metrics.height}px`
+    });
     this.canvasEl = canvasEl;
     const mermaidWrap = canvasEl.createDiv({ cls: "mermaid" });
 
     const clonedSvg = this.ctx.svgEl.cloneNode(true) as SVGSVGElement;
+    clonedSvg.removeAttribute("style");
     clonedSvg.setAttribute("width", String(this.ctx.metrics.width));
     clonedSvg.setAttribute("height", String(this.ctx.metrics.height));
     clonedSvg.classList.add("xmr-svg-canvas");
     clonedSvg.setCssProps({
       width: `${this.ctx.metrics.width}px`,
-      height: `${this.ctx.metrics.height}px`
+      height: `${this.ctx.metrics.height}px`,
+      "--xmr-svg-width": `${this.ctx.metrics.width}px`,
+      "--xmr-svg-height": `${this.ctx.metrics.height}px`
     });
     clonedSvg.classList.remove("xmr-focus-active");
     clonedSvg
@@ -159,10 +171,12 @@ export class FullscreenDiagramModal extends Modal {
     clonedSvg.querySelectorAll(".xmr-edge-hit-target").forEach((el) => el.remove());
     mermaidWrap.appendChild(clonedSvg);
 
+    const msgs = getMessages(this.ctx.settings.uiLanguage);
+
     // 2. Top-left floating header pill
     const headerPill = shell.createDiv({ cls: "xmr-fs-header-pill" });
     const titleEl = headerPill.createSpan({ cls: "xmr-fs-title" });
-    titleEl.setText(this.ctx.resolvedStyle?.presetName ?? "预览");
+    titleEl.setText(this.ctx.resolvedStyle?.presetName ?? msgs.fullscreen.fallbackTitle);
     const metaEl = headerPill.createSpan({ cls: "xmr-fs-meta" });
     metaEl.setText(formatDiagramMeta(this.ctx));
 
@@ -170,8 +184,8 @@ export class FullscreenDiagramModal extends Modal {
     const closeBtn = shell.createEl("button", { cls: "xmr-fs-close-btn" });
     closeBtn.type = "button";
     closeBtn.appendChild(createUiIcon("close", 14));
-    closeBtn.title = "退出全屏 (Esc)";
-    closeBtn.setAttribute("aria-label", "退出全屏");
+    closeBtn.title = msgs.fullscreen.closeTitle;
+    closeBtn.setAttribute("aria-label", msgs.fullscreen.closeAria);
     closeBtn.addEventListener("click", () => this.close());
 
     // 4. Bottom-center floating dock
@@ -224,33 +238,33 @@ export class FullscreenDiagramModal extends Modal {
     const zoomOutBtn = zoomGroup.createEl("button", { cls: "xmr-toolbar-btn xmr-btn-icon-only" });
     zoomOutBtn.type = "button";
     zoomOutBtn.appendChild(createUiIcon("zoom-out", 14));
-    zoomOutBtn.title = "缩小 (-)";
-    zoomOutBtn.setAttribute("aria-label", "缩小");
+    zoomOutBtn.title = msgs.fullscreen.zoomOutTitle;
+    zoomOutBtn.setAttribute("aria-label", msgs.toolbar.zoomOut);
 
     const zoomBtn = zoomGroup.createEl("button", {
       cls: "xmr-toolbar-btn xmr-zoom-readout",
       text: "100%"
     });
     zoomBtn.type = "button";
-    zoomBtn.title = "重置 100% (0)";
-    zoomBtn.setAttribute("aria-label", "重置缩放");
+    zoomBtn.title = msgs.fullscreen.reset100Title;
+    zoomBtn.setAttribute("aria-label", msgs.toolbar.resetZoom);
     this.zoomBtn = zoomBtn;
 
     const zoomInBtn = zoomGroup.createEl("button", { cls: "xmr-toolbar-btn xmr-btn-icon-only" });
     zoomInBtn.type = "button";
     zoomInBtn.appendChild(createUiIcon("zoom-in", 14));
-    zoomInBtn.title = "放大 (+)";
-    zoomInBtn.setAttribute("aria-label", "放大");
+    zoomInBtn.title = msgs.fullscreen.zoomInTitle;
+    zoomInBtn.setAttribute("aria-label", msgs.toolbar.zoomIn);
 
     const fitBtn = zoomGroup.createEl("button", { cls: "xmr-toolbar-btn xmr-btn-icon-only" });
     fitBtn.type = "button";
     fitBtn.appendChild(createUiIcon("fit", 14));
-    fitBtn.title = "适配画布 (F)";
-    fitBtn.setAttribute("aria-label", "适配画布");
+    fitBtn.title = msgs.fullscreen.fitTitle;
+    fitBtn.setAttribute("aria-label", msgs.toolbar.fitDiagram);
 
     // 5. Bottom-left subtle shortcut hint
     const hintEl = shell.createDiv({ cls: "xmr-fs-hint" });
-    hintEl.setText("点选追踪 · 滚轮缩放 · 拖拽平移 · 双击适配 · Esc 退出");
+    hintEl.setText(msgs.fullscreen.hint);
 
     // Helper functions for viewport transforms
     const fitModal = (): void => {
@@ -278,12 +292,14 @@ export class FullscreenDiagramModal extends Modal {
       this.panX = fit.panX;
       this.panY = fit.panY;
       this.userAdjusted = false;
+      this.hasPanned = false;
       this.applyTransform();
     };
 
     const resetTo100 = (): void => {
       if (!this.stageEl) return;
       this.userAdjusted = true;
+      this.hasPanned = false;
       this.animateNextTransform();
       this.zoom = 1;
       this.panX = Math.round((this.stageEl.clientWidth - this.ctx.metrics.width) / 2);
@@ -327,6 +343,7 @@ export class FullscreenDiagramModal extends Modal {
 
       if (Math.abs(deltaX) < 2 && Math.abs(deltaY) < 2) return;
       this.userAdjusted = true;
+      this.hasPanned = true;
       this.panX += deltaX;
       this.panY += deltaY;
       this.animateNextTransform();
@@ -493,6 +510,7 @@ export class FullscreenDiagramModal extends Modal {
       }
       if (dragging) {
         this.userAdjusted = true;
+        this.hasPanned = true;
         this.panX = originX + dx;
         this.panY = originY + dy;
         this.applyTransform();
@@ -545,12 +563,22 @@ export class FullscreenDiagramModal extends Modal {
         const clampedDelta = Math.max(-120, Math.min(120, evt.deltaY));
         const factor = Math.exp(-clampedDelta * (evt.ctrlKey ? 0.008 : 0.0016));
         const nextZoom = clampFullscreenZoom(this.zoom * factor);
-        const cursorX = evt.clientX - rect.left;
-        const cursorY = evt.clientY - rect.top;
-        const ratio = nextZoom / this.zoom;
+        const scaledW = this.ctx.metrics.width * nextZoom;
+        const scaledH = this.ctx.metrics.height * nextZoom;
         this.userAdjusted = true;
-        this.panX = cursorX - (cursorX - this.panX) * ratio;
-        this.panY = cursorY - (cursorY - this.panY) * ratio;
+        if (!this.hasPanned && nextZoom < this.zoom && scaledW <= rect.width && scaledH <= rect.height) {
+          this.panX = Math.round((rect.width - scaledW) / 2);
+          this.panY = Math.round((rect.height - scaledH) / 2);
+        } else {
+          if (nextZoom > this.zoom) {
+            this.hasPanned = true;
+          }
+          const cursorX = evt.clientX - rect.left;
+          const cursorY = evt.clientY - rect.top;
+          const ratio = nextZoom / this.zoom;
+          this.panX = cursorX - (cursorX - this.panX) * ratio;
+          this.panY = cursorY - (cursorY - this.panY) * ratio;
+        }
         this.zoom = nextZoom;
         this.applyTransform();
       },
@@ -679,12 +707,19 @@ export class FullscreenDiagramModal extends Modal {
 
   private zoomAtCenter(next: number): void {
     if (!this.stageEl) return;
-    const cx = this.stageEl.clientWidth / 2;
-    const cy = this.stageEl.clientHeight / 2;
+    const stageW = this.stageEl.clientWidth;
+    const stageH = this.stageEl.clientHeight;
     const nextZoom = clampFullscreenZoom(next);
-    const ratio = nextZoom / this.zoom;
-    this.panX = cx - (cx - this.panX) * ratio;
-    this.panY = cy - (cy - this.panY) * ratio;
+    if (!this.hasPanned) {
+      this.panX = Math.round((stageW - this.ctx.metrics.width * nextZoom) / 2);
+      this.panY = Math.round((stageH - this.ctx.metrics.height * nextZoom) / 2);
+    } else {
+      const cx = stageW / 2;
+      const cy = stageH / 2;
+      const ratio = nextZoom / this.zoom;
+      this.panX = cx - (cx - this.panX) * ratio;
+      this.panY = cy - (cy - this.panY) * ratio;
+    }
     this.zoom = nextZoom;
     this.applyTransform();
   }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   calculateFullscreenFit,
+  calculateStageFit,
   calculateViewportLayout
 } from "../src/plugins/viewport/layout-math.ts";
 
@@ -20,6 +21,8 @@ test("breakout shellWidth caps at maxWidthPx and centers offsetLeft", () => {
 
   assert.equal(result.shellWidth, 1120);
   assert.equal(result.offsetLeft, -210);
+  assert.equal(result.offsetRight, -210);
+  assert.equal(result.offsetLeft + result.shellWidth + result.offsetRight, 700);
   assert.equal(result.initialScale, 1);
   assert.equal(result.needsPan, false);
 });
@@ -77,6 +80,7 @@ test("breakout disabled locks width to lineWidth with zero offset", () => {
 
   assert.equal(result.shellWidth, 700);
   assert.equal(result.offsetLeft, 0);
+  assert.equal(result.offsetRight, 0);
 });
 
 test("asymmetric paneLeftPx and parentLeftPx center breakout shell relative to pane and clamp gutter", () => {
@@ -98,6 +102,8 @@ test("asymmetric paneLeftPx and parentLeftPx center breakout shell relative to p
   });
   assert.equal(centered.shellWidth, 1120);
   assert.equal(centered.offsetLeft, -230);
+  assert.equal(centered.offsetRight, -190);
+  assert.equal(centered.offsetLeft + centered.shellWidth + centered.offsetRight, 700);
 
   // If paneLeftPx=100, paneWidth=900, maxWidthPx=1120 -> shellWidth=852, gutter=48 -> targetLeft=124
   const clamped = calculateViewportLayout({
@@ -116,6 +122,44 @@ test("asymmetric paneLeftPx and parentLeftPx center breakout shell relative to p
   });
   assert.equal(clamped.shellWidth, 852);
   assert.equal(clamped.offsetLeft, -76);
+  assert.equal(clamped.offsetRight, -76);
+  assert.equal(clamped.offsetLeft + clamped.shellWidth + clamped.offsetRight, 700);
+});
+
+test("breakout centers shell inside wide lineWidth when Readable Line Length is off", () => {
+  const result = calculateViewportLayout({
+    svgWidth: 800,
+    svgHeight: 300,
+    lineWidth: 1400,
+    paneWidth: 1400,
+    breakoutEnabled: true,
+    maxWidthPx: 1120,
+    minHeightPx: 240,
+    minScale: 0.75,
+    paddingPx: 20,
+    paneLeftPx: 40,
+    parentLeftPx: 40
+  });
+
+  assert.equal(result.shellWidth, 1120);
+  assert.equal(result.offsetLeft, 140);
+  assert.equal(result.offsetRight, 140);
+  assert.equal(result.offsetLeft + result.shellWidth + result.offsetRight, 1400);
+});
+
+test("calculateStageFit fits both dimensions and centers panX and panY", () => {
+  const result = calculateStageFit({
+    svgWidth: 800,
+    svgHeight: 400,
+    stageWidth: 1040,
+    stageHeight: 280,
+    paddingPx: 20
+  });
+
+  // availW = 1000, availH = 240 -> min(1.25, 0.6) = 0.6
+  assert.equal(result.zoom, 0.6);
+  assert.equal(result.panX, Math.round((1040 - 800 * 0.6) / 2));
+  assert.equal(result.panY, Math.round((280 - 400 * 0.6) / 2));
 });
 
 test("calculateFullscreenFit scales wide flowchart proportionally and centers inside stage", () => {

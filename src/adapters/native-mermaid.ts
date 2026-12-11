@@ -78,8 +78,12 @@ export class NativeMermaidAdapter implements RendererAdapter {
       }
     }
 
-    const attrWidth = Number.parseFloat(svgEl.getAttribute("width") ?? "");
-    const attrHeight = Number.parseFloat(svgEl.getAttribute("height") ?? "");
+    const rawAttrWidth = svgEl.getAttribute("width")?.trim() ?? "";
+    const rawAttrHeight = svgEl.getAttribute("height")?.trim() ?? "";
+    const attrWidth =
+      rawAttrWidth && !rawAttrWidth.endsWith("%") ? Number.parseFloat(rawAttrWidth) : NaN;
+    const attrHeight =
+      rawAttrHeight && !rawAttrHeight.endsWith("%") ? Number.parseFloat(rawAttrHeight) : NaN;
     if (Number.isFinite(attrWidth) && attrWidth > 0 && Number.isFinite(attrHeight) && attrHeight > 0) {
       return {
         viewBoxMinX: 0,

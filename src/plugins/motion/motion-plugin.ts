@@ -1,4 +1,5 @@
 import type { DiagramContext, DiagramPlugin, MotionMode } from "../../core/types.ts";
+import { getMessages } from "../../i18n/index.ts";
 import { createUiIcon } from "../../ui/icons.ts";
 
 const EDGE_SELECTORS =
@@ -129,7 +130,8 @@ export class MotionPlugin implements DiagramPlugin {
     ctx.hostEl.classList.toggle("xmr-motion-active", enabled);
     ctx.hostEl.dataset.xmrMotion = enabled ? "on" : "off";
     if (btnEl) {
-      const label = enabled ? "连线流动：开" : "连线流动：关";
+      const tb = getMessages(ctx.settings.uiLanguage).toolbar;
+      const label = enabled ? tb.flowOn : tb.flowOff;
       btnEl.classList.toggle("is-active", enabled);
       btnEl.title = label;
       btnEl.setAttribute("aria-label", label);
