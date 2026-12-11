@@ -412,7 +412,7 @@ export class HostManager {
         } else if (
           mutation.type === "attributes" &&
           mutation.attributeName === "style" &&
-          mutation.target instanceof Element &&
+          mutation.target.instanceOf(Element) &&
           wrapperSet.has(mutation.target) &&
           mutation.target.hasAttribute("style")
         ) {

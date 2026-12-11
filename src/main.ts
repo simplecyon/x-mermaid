@@ -1,4 +1,4 @@
-import { getLanguage, Notice, Plugin, requireApiVersion } from "obsidian";
+import { getLanguage, moment, Notice, Plugin, requireApiVersion } from "obsidian";
 import { NativeMermaidAdapter } from "./adapters/native-mermaid.ts";
 import { HostManager } from "./core/host-manager.ts";
 import { DiagramPipeline } from "./core/pipeline.ts";
@@ -27,11 +27,7 @@ export default class XMermaidRenderPlugin extends Plugin implements SettingsHost
       if (requireApiVersion("1.8.7")) {
         return getLanguage();
       }
-      try {
-        return window.localStorage?.getItem("language") ?? navigator.language;
-      } catch {
-        return navigator.language;
-      }
+      return moment.locale() || navigator.language;
     });
 
     const parsedCustom = parseCustomPresetsJson(this.settings.customPresetsJson);

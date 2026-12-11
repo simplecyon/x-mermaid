@@ -26,14 +26,6 @@ export function resolveLocale(setting: UiLanguageSetting = "auto"): ResolvedLoca
 
   if (!detected) {
     try {
-      detected = globalThis.localStorage?.getItem("language");
-    } catch {
-      detected = undefined;
-    }
-  }
-
-  if (!detected) {
-    try {
       detected = globalThis.navigator?.language;
     } catch {
       detected = undefined;
