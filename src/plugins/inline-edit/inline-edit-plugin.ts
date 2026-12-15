@@ -1,4 +1,5 @@
 import { Notice } from "obsidian";
+import { getDiagramCapabilities } from "../../core/capabilities.ts";
 import type {
   DiagramContext,
   DiagramPlugin,
@@ -63,8 +64,10 @@ export class InlineEditPlugin implements DiagramPlugin {
   }
 
   onInteract(ctx: DiagramContext): void {
-    const knownDialect = this.dialects.get(ctx.diagramType);
-    if (knownDialect || ctx.diagramType === "unknown") {
+    const caps = getDiagramCapabilities(ctx.diagramType);
+    const canInferFlowchart =
+      ctx.diagramType === "unknown" && inferDialectTypeFromSource(ctx.source) === "flowchart";
+    if (caps.supportsInlineEdit || canInferFlowchart) {
       ctx.hostEl.classList.add("xmr-editable");
     }
 
@@ -176,6 +179,13 @@ export class InlineEditPlugin implements DiagramPlugin {
 
     const onDblClick = (evt: MouseEvent): void => {
       if (ctx.getInteractionMode() === "fullscreen") return;
+      const capsNow = getDiagramCapabilities(ctx.diagramType);
+      if (
+        !capsNow.supportsInlineEdit &&
+        !(ctx.diagramType === "unknown" && inferDialectTypeFromSource(ctx.source) === "flowchart")
+      ) {
+        return;
+      }
       const target = evt.target as Element | null;
       if (!target || target.closest(".xmr-toolbar, .xmr-inline-editor, .xmr-selection-bar")) return;
 

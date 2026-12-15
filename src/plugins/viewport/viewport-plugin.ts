@@ -3,9 +3,12 @@ import type { DiagramContext, DiagramPlugin } from "../../core/types.ts";
 import { getMessages } from "../../i18n/index.ts";
 import { createUiIcon } from "../../ui/icons.ts";
 import { FullscreenDiagramModal } from "./fullscreen-modal.ts";
+import { stripLayoutStyleProperties } from "../theme/sequence-layout.ts";
 import {
   calculateStageFit,
   calculateViewportLayout,
+  computeHorizontalWheelPan,
+  computePeleLayoutMinWidth,
   type ViewportCalcResult
 } from "./layout-math.ts";
 
@@ -99,6 +102,10 @@ export class ViewportPlugin implements DiagramPlugin {
     ctx.breakoutEl.setCssProps({
       "--xmr-breakout-width": `${layout.shellWidth}px`
     });
+    const peleLayoutWidth = computePeleLayoutMinWidth(layout.shellWidth, ctx.metrics.width);
+    ctx.hostEl.setCssProps({
+      "--xmr-pele-layout-width": `${peleLayoutWidth}px`
+    });
     if (ctx.settings.breakoutEnabled) {
       const breakoutRect = ctx.breakoutEl.getBoundingClientRect();
       const targetLeft = Math.max(
@@ -130,7 +137,12 @@ export class ViewportPlugin implements DiagramPlugin {
 
     const svgStyle = ctx.svgEl.getAttribute("style") ?? "";
     if (/max-width|transform/i.test(svgStyle)) {
-      ctx.svgEl.removeAttribute("style");
+      const cleaned = stripLayoutStyleProperties(svgStyle);
+      if (cleaned) {
+        ctx.svgEl.setAttribute("style", cleaned);
+      } else {
+        ctx.svgEl.removeAttribute("style");
+      }
     }
     ctx.svgEl.setAttribute("width", String(ctx.metrics.width));
     ctx.svgEl.setAttribute("height", String(ctx.metrics.height));
@@ -260,6 +272,34 @@ export class ViewportPlugin implements DiagramPlugin {
 
     const onWheel = (evt: WheelEvent): void => {
       if (ctx.getInteractionMode() === "editing") return;
+
+      const stageWidth = ctx.stageEl.clientWidth || state.lastLayout?.shellWidth || 0;
+      if (stageWidth > 0) {
+        const horiz = computeHorizontalWheelPan({
+          deltaX: evt.deltaX,
+          deltaY: evt.deltaY,
+          deltaMode: evt.deltaMode,
+          shiftKey: evt.shiftKey,
+          ctrlKey: evt.ctrlKey,
+          metaKey: evt.metaKey,
+          panX: state.panX,
+          scaledWidth: ctx.metrics.width * state.zoom,
+          stageWidth,
+          paddingPx: ctx.resolvedStyle?.geometry.canvasPadding ?? 20
+        });
+        if (horiz.handled) {
+          evt.preventDefault();
+          evt.stopPropagation();
+          this.cancelAnimateTransform(ctx, state);
+          state.userAdjusted = true;
+          state.hasPanned = true;
+          state.panX = horiz.nextPanX;
+          this.applyTransform(ctx, state);
+          this.persistState(ctx, state);
+          return;
+        }
+      }
+
       const wheelActive = state.wheelZoomActive || ctx.settings.wheelZoomByDefault;
       if (!evt.ctrlKey && !evt.metaKey && !wheelActive) {
         // Block Pele's native .mermaid wheel zoom while letting the page scroll normally
@@ -404,6 +444,7 @@ export class ViewportPlugin implements DiagramPlugin {
       "--xmr-breakout-width": "",
       "--xmr-breakout-offset": ""
     });
+    ctx.hostEl.setCssProps({ "--xmr-pele-layout-width": "" });
     ctx.stageEl.setCssProps({ height: "" });
     ctx.stageEl.classList.remove(
       "xmr-viewport-managed",

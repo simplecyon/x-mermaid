@@ -170,3 +170,85 @@ export function calculateFullscreenFit(input: FullscreenFitInput): FullscreenFit
 
   return { zoom, panX, panY };
 }
+
+export interface HorizontalWheelPanInput {
+  deltaX: number;
+  deltaY: number;
+  deltaMode?: number;
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  panX: number;
+  scaledWidth: number;
+  stageWidth: number;
+  paddingPx?: number;
+}
+
+export interface HorizontalWheelPanResult {
+  handled: boolean;
+  nextPanX: number;
+}
+
+/**
+ * Resolve horizontal wheel / trackpad / Shift+wheel panning when a diagram overflows horizontally.
+ * Pure vertical scrolls without Shift return `handled: false` so normal page scrolling is preserved.
+ */
+export function computeHorizontalWheelPan(
+  input: HorizontalWheelPanInput
+): HorizontalWheelPanResult {
+  if (input.ctrlKey || input.metaKey) {
+    return { handled: false, nextPanX: input.panX };
+  }
+
+  const hasHorizontalOverflow =
+    input.scaledWidth > input.stageWidth + 2 ||
+    input.panX < -2 ||
+    input.panX + input.scaledWidth > input.stageWidth + 2;
+  if (!hasHorizontalOverflow) {
+    return { handled: false, nextPanX: input.panX };
+  }
+
+  let rawDelta = 0;
+  if (input.shiftKey) {
+    rawDelta = Math.abs(input.deltaX) >= Math.abs(input.deltaY) ? input.deltaX : input.deltaY;
+  } else if (Math.abs(input.deltaX) > 0 && Math.abs(input.deltaX) >= Math.abs(input.deltaY) * 0.8) {
+    rawDelta = input.deltaX;
+  } else {
+    return { handled: false, nextPanX: input.panX };
+  }
+
+  if (rawDelta === 0) {
+    return { handled: false, nextPanX: input.panX };
+  }
+
+  const deltaPx =
+    input.deltaMode === 1
+      ? rawDelta * 28
+      : input.deltaMode === 2
+        ? rawDelta * Math.max(200, input.stageWidth * 0.8)
+        : rawDelta;
+
+  const edgePad = Math.max(16, input.paddingPx ?? 20);
+  const maxPanX = Math.max(edgePad, input.panX);
+  const minPanX = Math.min(input.stageWidth - input.scaledWidth - edgePad, input.panX);
+  const nextPanX = Math.max(minPanX, Math.min(maxPanX, input.panX - deltaPx));
+
+  return { handled: true, nextPanX };
+}
+
+export const DEFAULT_PELE_LAYOUT_MIN_WIDTH = 800;
+
+/**
+ * Keep Pele's observed `.mermaid` container strictly wider than its 640px responsive
+ * breakpoint so `gitGraph` stays horizontal and `pie` keeps its legend on the right.
+ */
+export function computePeleLayoutMinWidth(
+  shellWidth: number,
+  svgWidth: number,
+  floorPx = DEFAULT_PELE_LAYOUT_MIN_WIDTH
+): number {
+  const safeShell = Number.isFinite(shellWidth) && shellWidth > 0 ? shellWidth : 0;
+  const safeSvg = Number.isFinite(svgWidth) && svgWidth > 0 ? svgWidth : 0;
+  const safeFloor = Number.isFinite(floorPx) && floorPx > 0 ? floorPx : DEFAULT_PELE_LAYOUT_MIN_WIDTH;
+  return Math.ceil(Math.max(safeFloor, safeShell, safeSvg));
+}

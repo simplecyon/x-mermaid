@@ -107,6 +107,8 @@ export interface UiMessages {
     visualHeading: string;
     presetName: string;
     presetDesc: string;
+    autoSignalDarkName: string;
+    autoSignalDarkDesc: string;
     mixAtomsName: string;
     mixAtomsDesc: string;
     fromPreset: string;
@@ -216,6 +218,9 @@ const EN_MESSAGES: UiMessages = {
     visualHeading: "Visual style and composable atoms",
     presetName: "Default preset",
     presetDesc: "Select the default visual preset for Mermaid diagrams.",
+    autoSignalDarkName: "Use Signal Dark in dark mode",
+    autoSignalDarkDesc:
+      "Automatically switch diagrams to Signal Dark whenever Obsidian is in dark mode (per-diagram overrides still take precedence).",
     mixAtomsName: "Mix style atoms manually",
     mixAtomsDesc:
       "Override individual palette, geometry, canvas, typography, or motion atoms on top of the active preset.",
@@ -353,6 +358,9 @@ const ZH_MESSAGES: UiMessages = {
     visualHeading: "视觉风格与可组合原子",
     presetName: "默认预设主题",
     presetDesc: "选择 Mermaid 图表默认应用的视觉预设风格。",
+    autoSignalDarkName: "暗色模式自动切换 Signal Dark",
+    autoSignalDarkDesc:
+      "当 Obsidian 处于暗色主题时，自动将图表切换为 Signal Dark（单图手动切换仍优先）。",
     mixAtomsName: "手动组合风格原子",
     mixAtomsDesc: "在当前预设基础上，单独覆盖配色、几何形态、画布底纹、字体或动效原子。",
     fromPreset: "跟随预设",

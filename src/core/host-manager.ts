@@ -2,6 +2,7 @@ import { ViewPlugin, type EditorView, type ViewUpdate } from "@codemirror/view";
 import type { Extension } from "@codemirror/state";
 import type { MarkdownPostProcessorContext, Plugin } from "obsidian";
 import type { ColorMode, ResolvedStyle } from "../styles/types.ts";
+import { stripLayoutStyleProperties } from "../plugins/theme/sequence-layout.ts";
 import { DiagramPipeline, type ManagedDiagramContext } from "./pipeline.ts";
 import { createLivePreviewLocator, createReadingViewLocator } from "./source-locator.ts";
 import {
@@ -338,6 +339,8 @@ export class HostManager {
     }
 
     let interactionMode: InteractionMode = "idle";
+    let currentSvgEl: SVGSVGElement = svgEl;
+    let mountedCtx: ManagedDiagramContext | null = null;
     const cleanups: Array<() => void> = [];
     const pluginState = new Map<string, unknown>();
     const toolbarItems = new Map<string, ToolbarSlotItem>();
@@ -360,17 +363,29 @@ export class HostManager {
           origStyle: el.getAttribute("style")
         });
       }
-      if (el.hasAttribute("style")) {
-        el.removeAttribute("style");
+      const rawStyle = el.getAttribute("style");
+      if (rawStyle !== null) {
+        const cleaned = stripLayoutStyleProperties(rawStyle);
+        if (cleaned !== rawStyle) {
+          if (cleaned) {
+            el.setAttribute("style", cleaned);
+          } else {
+            el.removeAttribute("style");
+          }
+        }
       }
     };
 
     // Strip any pre-existing Pele inline styles (max-width / transform / width) on svgEl once on mount
-    recordAndStripStyle(svgEl);
+    recordAndStripStyle(currentSvgEl);
 
     const sanitizeNativeMermaidTree = (): void => {
+      const latest = mermaidEl.querySelector("svg");
+      if (latest instanceof SVGSVGElement) {
+        currentSvgEl = latest;
+      }
       const containers: HTMLElement[] = [mermaidEl];
-      let walker: HTMLElement | null = svgEl.parentElement;
+      let walker: HTMLElement | null = currentSvgEl.parentElement;
       while (walker && walker !== mermaidEl) {
         wrapperSet.add(walker);
         walker.classList.add("xmr-native-wrapper-reset");
@@ -388,7 +403,7 @@ export class HostManager {
 
       for (const container of containers) {
         for (const child of Array.from(container.children)) {
-          if (child === svgEl || child.contains(svgEl)) continue;
+          if (child === currentSvgEl || child.contains(currentSvgEl)) continue;
           const tag = child.tagName.toLowerCase();
           if (tag === "style" || tag === "link" || tag === "svg") continue;
           child.classList.add("xmr-hidden-native-ui");
@@ -404,8 +419,10 @@ export class HostManager {
 
     sanitizeNativeMermaidTree();
 
+    let resyncRaf: number | null = null;
     const nativeGuardObserver = new MutationObserver((mutations) => {
       let needsSweep = false;
+      let viewBoxChanged = false;
       for (const mutation of mutations) {
         if (mutation.type === "childList" && mutation.addedNodes.length > 0) {
           needsSweep = true;
@@ -417,21 +434,53 @@ export class HostManager {
           mutation.target.hasAttribute("style")
         ) {
           recordAndStripStyle(mutation.target);
+        } else if (
+          mutation.type === "attributes" &&
+          mutation.attributeName === "viewBox" &&
+          mutation.target === currentSvgEl
+        ) {
+          viewBoxChanged = true;
         }
       }
       if (needsSweep) {
         sanitizeNativeMermaidTree();
+      }
+      if (needsSweep || viewBoxChanged) {
+        const latestSvg = mermaidEl.querySelector("svg");
+        if (latestSvg instanceof SVGSVGElement) {
+          const latestMetrics = this.adapter.extractSvgMetrics(latestSvg);
+          const metricsChanged =
+            mountedCtx !== null &&
+            (Math.abs(latestMetrics.width - mountedCtx.metrics.width) > 2 ||
+              Math.abs(latestMetrics.height - mountedCtx.metrics.height) > 2);
+          if (latestSvg !== currentSvgEl || metricsChanged) {
+            currentSvgEl = latestSvg;
+            recordAndStripStyle(latestSvg);
+            if (resyncRaf === null) {
+              resyncRaf = window.requestAnimationFrame(() => {
+                resyncRaf = null;
+                if (mountedCtx && mountedCtx.hostEl.isConnected) {
+                  mountedCtx.requestRefresh();
+                }
+              });
+            }
+          }
+        }
       }
     });
     nativeGuardObserver.observe(mermaidEl, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["style"]
+      attributeFilter: ["style", "viewBox"]
     });
 
     cleanups.push(() => {
       nativeGuardObserver.disconnect();
+      if (resyncRaf !== null) {
+        window.cancelAnimationFrame(resyncRaf);
+        resyncRaf = null;
+      }
       for (const el of resetWrapperEls) el.classList.remove("xmr-native-wrapper-reset");
       for (const item of savedStyles) {
         if (item.origStyle === null) {
@@ -559,9 +608,16 @@ export class HostManager {
       },
       requestRefresh() {
         const latestSvg = mermaidEl.querySelector("svg");
-        if (latestSvg instanceof SVGSVGElement && latestSvg !== ctx.svgEl) {
-          ctx.svgEl = latestSvg;
-          ctx.metrics = adapter.extractSvgMetrics(latestSvg);
+        if (latestSvg instanceof SVGSVGElement) {
+          const latestMetrics = adapter.extractSvgMetrics(latestSvg);
+          if (
+            latestSvg !== ctx.svgEl ||
+            Math.abs(latestMetrics.width - ctx.metrics.width) > 1 ||
+            Math.abs(latestMetrics.height - ctx.metrics.height) > 1
+          ) {
+            ctx.svgEl = latestSvg;
+            ctx.metrics = latestMetrics;
+          }
         }
         ctx.colorMode = getActiveColorMode();
         pipeline.refresh(ctx);
@@ -597,6 +653,7 @@ export class HostManager {
       }
     };
 
+    mountedCtx = ctx;
     hostEl.dataset.xmrMode = "idle";
     this.mounted.set(mermaidEl, {
       ctx,

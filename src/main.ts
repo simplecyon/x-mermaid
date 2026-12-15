@@ -130,6 +130,10 @@ export default class XMermaidRenderPlugin extends Plugin implements SettingsHost
       ...DEFAULT_SETTINGS,
       ...(loaded ?? {}),
       uiLanguage: sanitizeUiLanguage(loaded?.uiLanguage),
+      autoSignalDarkInDarkMode:
+        typeof loaded?.autoSignalDarkInDarkMode === "boolean"
+          ? loaded.autoSignalDarkInDarkMode
+          : DEFAULT_SETTINGS.autoSignalDarkInDarkMode,
       motionEnabled: derivedMotionEnabled,
       motionMode: derivedMotionEnabled ? "all" : "off",
       focusCenterMode: Boolean(loaded?.focusCenterMode),

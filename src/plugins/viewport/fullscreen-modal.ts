@@ -1,11 +1,13 @@
 import { Modal, type App } from "obsidian";
+import { getDiagramCapabilities } from "../../core/capabilities.ts";
 import { parseFlowchartGraph } from "../../core/graph-topology.ts";
 import type { DiagramContext, InteractionMode, XMermaidSettings } from "../../core/types.ts";
 import { getMessages } from "../../i18n/index.ts";
 import { createUiIcon } from "../../ui/icons.ts";
 import { InteractionPlugin } from "../interaction/interaction-plugin.ts";
 import { resolveEffectiveMotionEnabled } from "../motion/motion-plugin.ts";
-import { calculateFullscreenFit } from "./layout-math.ts";
+import { stripLayoutStyleProperties } from "../theme/sequence-layout.ts";
+import { calculateFullscreenFit, computeHorizontalWheelPan } from "./layout-math.ts";
 
 const MIN_FULLSCREEN_ZOOM = 0.15;
 const MAX_FULLSCREEN_ZOOM = 4.0;
@@ -68,12 +70,17 @@ export class FullscreenDiagramModal extends Modal {
     const shell = contentEl.createDiv({ cls: "xmr-fullscreen-shell" });
     this.shellEl = shell;
 
-    // Copy --xmr-* CSS variables cleanly without breakout layout offsets
+    // Copy plugin and Pele theme variables cleanly without breakout layout offsets
     const cssVars: Record<string, string> = {};
+    const peleVars: Record<string, string> = {};
     for (let i = 0; i < this.ctx.hostEl.style.length; i++) {
       const prop = this.ctx.hostEl.style[i];
-      if (prop.startsWith("--xmr-")) {
-        cssVars[prop] = this.ctx.hostEl.style.getPropertyValue(prop);
+      if (prop.startsWith("--xmr-") || prop.startsWith("--pele-")) {
+        const value = this.ctx.hostEl.style.getPropertyValue(prop);
+        cssVars[prop] = value;
+        if (prop.startsWith("--pele-")) {
+          peleVars[prop] = value;
+        }
       }
     }
     shell.setCssProps(cssVars);
@@ -89,6 +96,7 @@ export class FullscreenDiagramModal extends Modal {
     if (this.ctx.hostEl.dataset.xmrColorMode) {
       shell.dataset.xmrColorMode = this.ctx.hostEl.dataset.xmrColorMode;
     }
+    shell.dataset.xmrDiagramType = this.ctx.diagramType;
     if (this.ctx.hostEl.classList.contains("xmr-theme-enabled")) {
       shell.classList.add("xmr-theme-enabled");
     }
@@ -129,13 +137,21 @@ export class FullscreenDiagramModal extends Modal {
     });
     this.canvasEl = canvasEl;
     const mermaidWrap = canvasEl.createDiv({ cls: "mermaid" });
+    mermaidWrap.setCssProps(peleVars);
 
     const clonedSvg = this.ctx.svgEl.cloneNode(true) as SVGSVGElement;
-    clonedSvg.removeAttribute("style");
+    const origSvgStyle = clonedSvg.getAttribute("style") ?? "";
+    const cleanedSvgStyle = stripLayoutStyleProperties(origSvgStyle);
+    if (cleanedSvgStyle) {
+      clonedSvg.setAttribute("style", cleanedSvgStyle);
+    } else {
+      clonedSvg.removeAttribute("style");
+    }
     clonedSvg.setAttribute("width", String(this.ctx.metrics.width));
     clonedSvg.setAttribute("height", String(this.ctx.metrics.height));
     clonedSvg.classList.add("xmr-svg-canvas");
     clonedSvg.setCssProps({
+      ...peleVars,
       width: `${this.ctx.metrics.width}px`,
       height: `${this.ctx.metrics.height}px`,
       "--xmr-svg-width": `${this.ctx.metrics.width}px`,
@@ -190,49 +206,58 @@ export class FullscreenDiagramModal extends Modal {
 
     // 4. Bottom-center floating dock
     const dock = shell.createDiv({ cls: "xmr-fs-dock" });
-    const modeGroup = dock.createDiv({ cls: "xmr-fs-group" });
-
-    const flowBtn = modeGroup.createEl("button", { cls: "xmr-toolbar-btn xmr-btn-icon-only" });
-    flowBtn.type = "button";
-    flowBtn.appendChild(createUiIcon("flow", 14));
-    this.flowBtn = flowBtn;
+    const caps = getDiagramCapabilities(this.ctx.diagramType);
     syncMotionClasses(resolveEffectiveMotionEnabled(this.ctx));
-    flowBtn.addEventListener("click", (evt) => {
-      evt.stopPropagation();
-      const nextEnabled = !resolveEffectiveMotionEnabled(this.ctx);
-      const nextMode = nextEnabled ? "all" : "off";
-      this.ctx.motionOverride = nextMode;
-      this.ctx.savePersistedState({
-        motionOverride: nextEnabled,
-        motionModeOverride: nextMode
-      });
-      syncMotionClasses(nextEnabled);
-      this.ctx.hostEl.dispatchEvent(new CustomEvent("xmr:settings-changed"));
-    });
 
-    const focusBtn = modeGroup.createEl("button", { cls: "xmr-toolbar-btn xmr-btn-icon-only" });
-    focusBtn.type = "button";
-    focusBtn.appendChild(createUiIcon("center", 14));
-    this.focusBtn = focusBtn;
-    syncFocusButton();
-    focusBtn.addEventListener("click", (evt) => {
-      evt.stopPropagation();
-      const next = !this.ctx.settings.focusCenterMode;
-      this.ctx.setGlobalSetting("focusCenterMode", next);
-      syncFocusButton();
-      const activeTarget = this.lastFocusedEl?.isConnected
-        ? this.lastFocusedEl
-        : shell.querySelector(".xmr-focus-self");
-      if (next && activeTarget && shell.classList.contains("xmr-has-selection")) {
-        shell.dispatchEvent(
-          new CustomEvent("xmr:focus-element", {
-            detail: { element: activeTarget, forceCenter: true }
-          })
-        );
+    if (caps.supportsFlowMotion || caps.supportsFocusCenter) {
+      const modeGroup = dock.createDiv({ cls: "xmr-fs-group" });
+
+      if (caps.supportsFlowMotion) {
+        const flowBtn = modeGroup.createEl("button", { cls: "xmr-toolbar-btn xmr-btn-icon-only" });
+        flowBtn.type = "button";
+        flowBtn.appendChild(createUiIcon("flow", 14));
+        this.flowBtn = flowBtn;
+        syncMotionClasses(resolveEffectiveMotionEnabled(this.ctx));
+        flowBtn.addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          const nextEnabled = !resolveEffectiveMotionEnabled(this.ctx);
+          const nextMode = nextEnabled ? "all" : "off";
+          this.ctx.motionOverride = nextMode;
+          this.ctx.savePersistedState({
+            motionOverride: nextEnabled,
+            motionModeOverride: nextMode
+          });
+          syncMotionClasses(nextEnabled);
+          this.ctx.hostEl.dispatchEvent(new CustomEvent("xmr:settings-changed"));
+        });
       }
-    });
 
-    dock.createDiv({ cls: "xmr-fs-divider" });
+      if (caps.supportsFocusCenter) {
+        const focusBtn = modeGroup.createEl("button", { cls: "xmr-toolbar-btn xmr-btn-icon-only" });
+        focusBtn.type = "button";
+        focusBtn.appendChild(createUiIcon("center", 14));
+        this.focusBtn = focusBtn;
+        syncFocusButton();
+        focusBtn.addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          const next = !this.ctx.settings.focusCenterMode;
+          this.ctx.setGlobalSetting("focusCenterMode", next);
+          syncFocusButton();
+          const activeTarget = this.lastFocusedEl?.isConnected
+            ? this.lastFocusedEl
+            : shell.querySelector(".xmr-focus-self");
+          if (next && activeTarget && shell.classList.contains("xmr-has-selection")) {
+            shell.dispatchEvent(
+              new CustomEvent("xmr:focus-element", {
+                detail: { element: activeTarget, forceCenter: true }
+              })
+            );
+          }
+        });
+      }
+
+      dock.createDiv({ cls: "xmr-fs-divider" });
+    }
 
     const zoomGroup = dock.createDiv({ cls: "xmr-fs-group" });
     const zoomOutBtn = zoomGroup.createEl("button", { cls: "xmr-toolbar-btn xmr-btn-icon-only" });
@@ -553,12 +578,35 @@ export class FullscreenDiagramModal extends Modal {
       }
     });
 
-    // 9. Smooth trackpad + wheel zoom
+    // 9. Smooth trackpad horizontal pan + wheel zoom
     stageEl.addEventListener(
       "wheel",
       (evt) => {
         evt.preventDefault();
         this.cancelAnimateTransform();
+
+        if (!evt.ctrlKey && !evt.metaKey && (evt.shiftKey || Math.abs(evt.deltaX) > Math.abs(evt.deltaY) * 1.1)) {
+          const horiz = computeHorizontalWheelPan({
+            deltaX: evt.deltaX,
+            deltaY: evt.deltaY,
+            deltaMode: evt.deltaMode,
+            shiftKey: evt.shiftKey,
+            ctrlKey: evt.ctrlKey,
+            metaKey: evt.metaKey,
+            panX: this.panX,
+            scaledWidth: this.ctx.metrics.width * this.zoom,
+            stageWidth: stageEl.clientWidth,
+            paddingPx: 32
+          });
+          if (horiz.handled) {
+            this.userAdjusted = true;
+            this.hasPanned = true;
+            this.panX = horiz.nextPanX;
+            this.applyTransform();
+            return;
+          }
+        }
+
         const rect = stageEl.getBoundingClientRect();
         const clampedDelta = Math.max(-120, Math.min(120, evt.deltaY));
         const factor = Math.exp(-clampedDelta * (evt.ctrlKey ? 0.008 : 0.0016));

@@ -22,6 +22,11 @@ export type DiagramType =
   | "er"
   | "mindmap"
   | "gantt"
+  | "pie"
+  | "gitGraph"
+  | "journey"
+  | "timeline"
+  | "quadrant"
   | "unknown";
 
 export interface SvgMetrics {
@@ -47,6 +52,7 @@ export interface SourceLocator {
 export interface XMermaidSettings {
   uiLanguage: UiLanguageSetting;
   presetId: string;
+  autoSignalDarkInDarkMode: boolean;
   enableAtomOverrides: boolean;
   atomOverrides: AtomSelectionOverrides;
   customPresetsJson: string;

@@ -6,12 +6,18 @@ import {
 } from "../../core/graph-topology.ts";
 import type { DiagramContext, DiagramPlugin } from "../../core/types.ts";
 import { getMessages } from "../../i18n/index.ts";
-import type { StyleRegistry } from "../../styles/composer.ts";
+import { resolveEffectivePresetId, type StyleRegistry } from "../../styles/composer.ts";
 import {
   extractFlowchartNodeId,
   findFlowchartNodeByLabelText
 } from "../inline-edit/dialects/flowchart.ts";
 import { computeClusterLabelPlan, estimateTextWidthFallback } from "./cluster-layout.ts";
+import { getThemeDecorationStrategy } from "./diagram-theme-strategy.ts";
+import {
+  assignActorColumnIndices,
+  isVerticalLifelineCoords,
+  isVerticalLifelinePathD
+} from "./sequence-layout.ts";
 
 interface ClusterLabelSnapshot {
   clusterEl: Element;
@@ -36,18 +42,22 @@ interface ClusterLabelSnapshot {
 }
 
 interface GeometrySnapshot {
+  svgEl: SVGSVGElement;
   rectRadii: Array<{ el: SVGRectElement; rx: string | null; ry: string | null }>;
   clusterRadii: Array<{ el: SVGRectElement; rx: string | null; ry: string | null }>;
   edgeLabelRadii: Array<{ el: SVGRectElement; rx: string | null; ry: string | null }>;
+  sequenceRadii: Array<{ el: SVGRectElement; rx: string | null; ry: string | null }>;
   decisionNodes: Element[];
   stickyStrips: Element[];
   roleTaggedNodes: Element[];
   stickyTaggedNodes: Element[];
   colorTaggedEdges: Element[];
+  sequenceTaggedEls: Element[];
   clusterLabels: ClusterLabelSnapshot[];
 }
 
 const SNAPSHOT_KEY = "theme:geometry-snapshot";
+const PELE_VARS_KEY = "theme:applied-pele-vars";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 function isMarkerPath(el: Element): boolean {
@@ -97,7 +107,17 @@ export class ThemePlugin implements DiagramPlugin {
   }
 
   onTransform(ctx: DiagramContext): void {
-    const presetId = ctx.presetOverrideId ?? ctx.settings.presetId;
+    const modeDefaultPresetId = resolveEffectivePresetId({
+      defaultPresetId: ctx.settings.presetId,
+      colorMode: ctx.colorMode,
+      autoSignalDarkInDarkMode: ctx.settings.autoSignalDarkInDarkMode
+    });
+    const presetId = resolveEffectivePresetId({
+      defaultPresetId: ctx.settings.presetId,
+      colorMode: ctx.colorMode,
+      autoSignalDarkInDarkMode: ctx.settings.autoSignalDarkInDarkMode,
+      presetOverrideId: ctx.presetOverrideId
+    });
     const atomOverrides = ctx.settings.enableAtomOverrides ? ctx.settings.atomOverrides : undefined;
     const resolved = this.registry.resolve(presetId, ctx.colorMode, atomOverrides);
     ctx.resolvedStyle = resolved;
@@ -105,11 +125,28 @@ export class ThemePlugin implements DiagramPlugin {
     const vars = this.registry.toCssVariables(resolved);
     ctx.hostEl.setCssProps(vars);
 
+    const peleVars: Record<string, string> = {};
+    for (const [prop, value] of Object.entries(vars)) {
+      if (prop.startsWith("--pele-")) {
+        peleVars[prop] = value;
+      }
+    }
+    const peleTargets = new Set<HTMLElement | SVGSVGElement>([ctx.mermaidEl, ctx.svgEl]);
+    const peleWrapper = ctx.svgEl.closest<HTMLElement>(".pele");
+    if (peleWrapper) {
+      peleTargets.add(peleWrapper);
+    }
+    for (const target of peleTargets) {
+      target.setCssProps(peleVars);
+    }
+    ctx.setPluginState(PELE_VARS_KEY, Object.keys(peleVars));
+
     ctx.hostEl.classList.add("xmr-theme-enabled");
     ctx.hostEl.dataset.xmrPreset = resolved.presetId;
     ctx.hostEl.dataset.xmrColorMode = resolved.mode;
     ctx.hostEl.dataset.xmrPattern = resolved.canvas.pattern;
     ctx.hostEl.dataset.xmrShadow = resolved.geometry.nodeShadow;
+    ctx.hostEl.dataset.xmrDiagramType = ctx.diagramType;
 
     this.applySvgGeometryTouches(
       ctx,
@@ -142,8 +179,9 @@ export class ThemePlugin implements DiagramPlugin {
         }
 
         select.addEventListener("change", () => {
-          ctx.presetOverrideId = select.value;
-          ctx.savePersistedState({ presetOverrideId: select.value });
+          const nextOverride = select.value === modeDefaultPresetId ? null : select.value;
+          ctx.presetOverrideId = nextOverride;
+          ctx.savePersistedState({ presetOverrideId: nextOverride });
           ctx.requestRefresh();
         });
       }
@@ -156,6 +194,24 @@ export class ThemePlugin implements DiagramPlugin {
     delete ctx.hostEl.dataset.xmrColorMode;
     delete ctx.hostEl.dataset.xmrPattern;
     delete ctx.hostEl.dataset.xmrShadow;
+    delete ctx.hostEl.dataset.xmrDiagramType;
+
+    const appliedPeleKeys = ctx.getPluginState<string[]>(PELE_VARS_KEY);
+    if (appliedPeleKeys && appliedPeleKeys.length > 0) {
+      const clearProps: Record<string, string> = {};
+      for (const prop of appliedPeleKeys) {
+        clearProps[prop] = "";
+      }
+      const peleTargets = new Set<HTMLElement | SVGSVGElement>([ctx.mermaidEl, ctx.svgEl]);
+      const peleWrapper = ctx.svgEl.closest<HTMLElement>(".pele");
+      if (peleWrapper) {
+        peleTargets.add(peleWrapper);
+      }
+      for (const target of peleTargets) {
+        target.setCssProps(clearProps);
+      }
+      ctx.setPluginState(PELE_VARS_KEY, []);
+    }
 
     const snapshot = ctx.getPluginState<GeometrySnapshot>(SNAPSHOT_KEY);
     if (snapshot) {
@@ -167,6 +223,12 @@ export class ThemePlugin implements DiagramPlugin {
         else item.el.setAttribute("ry", item.ry);
       }
       for (const item of snapshot.clusterRadii) {
+        if (item.rx === null) item.el.removeAttribute("rx");
+        else item.el.setAttribute("rx", item.rx);
+        if (item.ry === null) item.el.removeAttribute("ry");
+        else item.el.setAttribute("ry", item.ry);
+      }
+      for (const item of snapshot.sequenceRadii) {
         if (item.rx === null) item.el.removeAttribute("rx");
         else item.el.setAttribute("rx", item.rx);
         if (item.ry === null) item.el.removeAttribute("ry");
@@ -194,6 +256,11 @@ export class ThemePlugin implements DiagramPlugin {
       el.removeAttribute("data-xmr-edge-role");
     }
     snapshot.colorTaggedEdges.length = 0;
+
+    for (const el of snapshot.sequenceTaggedEls) {
+      el.removeAttribute("data-xmr-seq");
+    }
+    snapshot.sequenceTaggedEls.length = 0;
 
     for (const item of snapshot.edgeLabelRadii) {
       if (item.rx === null) item.el.removeAttribute("rx");
@@ -290,35 +357,47 @@ export class ThemePlugin implements DiagramPlugin {
     nodeRadius: number,
     clusterRadius: number
   ): void {
+    const strategy = getThemeDecorationStrategy(ctx.diagramType);
     let snapshot = ctx.getPluginState<GeometrySnapshot>(SNAPSHOT_KEY);
-    if (!snapshot) {
+    if (!snapshot || snapshot.svgEl !== ctx.svgEl) {
       snapshot = {
+        svgEl: ctx.svgEl,
         rectRadii: [],
         clusterRadii: [],
         edgeLabelRadii: [],
+        sequenceRadii: [],
         decisionNodes: [],
         stickyStrips: [],
         roleTaggedNodes: [],
         stickyTaggedNodes: [],
         colorTaggedEdges: [],
+        sequenceTaggedEls: [],
         clusterLabels: []
       };
 
-      ctx.svgEl.querySelectorAll<SVGRectElement>(".pele-node rect, .node rect").forEach((rect) => {
-        if (rect.classList.contains("xmr-sticky-strip")) return;
-        const w = Number.parseFloat(rect.getAttribute("width") ?? "0");
-        const h = Number.parseFloat(rect.getAttribute("height") ?? "0");
-        const existingRx = Number.parseFloat(rect.getAttribute("rx") ?? "0");
-        // Skip pill/circle shapes whose radius is already ~half of height
-        if (h > 0 && existingRx >= h * 0.42 && w > 0) {
-          return;
-        }
-        snapshot!.rectRadii.push({
-          el: rect,
-          rx: rect.getAttribute("rx"),
-          ry: rect.getAttribute("ry")
-        });
-      });
+      if (strategy.applyNodeRectRadius) {
+        ctx.svgEl
+          .querySelectorAll<SVGRectElement>(
+            ".pele-node rect, .node rect, .statediagram-state rect.basic"
+          )
+          .forEach((rect) => {
+            if (rect.classList.contains("xmr-sticky-strip")) return;
+            if (rect.classList.contains("er") || rect.classList.contains("task")) return;
+            if (rect.closest(".er, .quadrants")) return;
+            const w = Number.parseFloat(rect.getAttribute("width") ?? "0");
+            const h = Number.parseFloat(rect.getAttribute("height") ?? "0");
+            const existingRx = Number.parseFloat(rect.getAttribute("rx") ?? "0");
+            // Skip pill/circle shapes whose radius is already ~half of height
+            if (h > 0 && existingRx >= h * 0.42 && w > 0) {
+              return;
+            }
+            snapshot!.rectRadii.push({
+              el: rect,
+              rx: rect.getAttribute("rx"),
+              ry: rect.getAttribute("ry")
+            });
+          });
+      }
 
       ctx.svgEl.querySelectorAll<SVGRectElement>(".pele-cluster rect, .cluster rect").forEach((rect) => {
         snapshot!.clusterRadii.push({
@@ -339,10 +418,29 @@ export class ThemePlugin implements DiagramPlugin {
         });
 
       ctx.svgEl.querySelectorAll(".pele-node, .node").forEach((node) => {
-        if (node.querySelector("polygon")) {
+        if (ctx.diagramType === "flowchart" && node.querySelector("polygon")) {
           snapshot!.decisionNodes.push(node);
         }
       });
+
+      if (ctx.diagramType === "sequence" || ctx.svgEl.classList.contains("pele-sequence")) {
+        ctx.svgEl
+          .querySelectorAll<SVGRectElement>(
+            "rect.actor, rect.note, .pele-actor rect, .pele-note rect"
+          )
+          .forEach((rect) => {
+            if (rect.classList.contains("xmr-sticky-strip")) return;
+            const w = Number.parseFloat(rect.getAttribute("width") ?? "0");
+            const h = Number.parseFloat(rect.getAttribute("height") ?? "0");
+            const existingRx = Number.parseFloat(rect.getAttribute("rx") ?? "0");
+            if (h > 0 && existingRx >= h * 0.42 && w > 0) return;
+            snapshot!.sequenceRadii.push({
+              el: rect,
+              rx: rect.getAttribute("rx"),
+              ry: rect.getAttribute("ry")
+            });
+          });
+      }
 
       ctx.setPluginState(SNAPSHOT_KEY, snapshot);
     }
@@ -359,12 +457,22 @@ export class ThemePlugin implements DiagramPlugin {
       item.el.setAttribute("ry", String(clusterRadius));
     }
 
+    for (const item of snapshot.sequenceRadii) {
+      item.el.setAttribute("rx", String(nodeRadius));
+      item.el.setAttribute("ry", String(nodeRadius));
+    }
+
     for (const node of snapshot.decisionNodes) {
       node.setAttribute("data-xmr-role", "decision");
     }
 
-    this.applyPresetDecorations(ctx, presetId, snapshot);
-    this.applyClusterLabelLayout(ctx, snapshot);
+    // Flowchart strips and cluster repositioning obscure ER rows and composite states.
+    if (ctx.diagramType === "flowchart") {
+      this.applyPresetDecorations(ctx, presetId, snapshot);
+      this.applyClusterLabelLayout(ctx, snapshot);
+    } else if (ctx.diagramType === "sequence" || ctx.svgEl.classList.contains("pele-sequence")) {
+      this.applySequenceDecorations(ctx, presetId, snapshot);
+    }
   }
 
   private resolveDomNodeId(ctx: DiagramContext, nodeEl: Element): string | null {
@@ -374,16 +482,188 @@ export class ThemePlugin implements DiagramPlugin {
     return byLabel.status === "found" ? byLabel.nodeId ?? null : null;
   }
 
+  private injectStickyStrip(rect: SVGRectElement, snapshot: GeometrySnapshot): void {
+    if (rect.getAttribute("style")?.includes("fill")) return;
+    const w =
+      Number.parseFloat(rect.getAttribute("width") ?? "0") || rect.width?.baseVal?.value || 0;
+    const h =
+      Number.parseFloat(rect.getAttribute("height") ?? "0") || rect.height?.baseVal?.value || 0;
+    if (w <= 0 || h <= 0) return;
+
+    const existingRx = Number.parseFloat(rect.getAttribute("rx") ?? "0");
+    if (existingRx >= h * 0.42) return;
+
+    const x = rect.hasAttribute("x")
+      ? Number.parseFloat(rect.getAttribute("x") ?? "0")
+      : (rect.x?.baseVal?.value ?? -w / 2);
+    const y = rect.hasAttribute("y")
+      ? Number.parseFloat(rect.getAttribute("y") ?? "0")
+      : (rect.y?.baseVal?.value ?? -h / 2);
+
+    const strip = document.createElementNS(SVG_NS, "rect");
+    strip.classList.add("xmr-sticky-strip");
+    strip.setAttribute("pointer-events", "none");
+    strip.setAttribute("x", String(x + 0.5));
+    strip.setAttribute("y", String(y + 3));
+    strip.setAttribute("width", "4.2");
+    strip.setAttribute("height", String(Math.max(4, h - 6)));
+    strip.setAttribute("rx", "2.1");
+    strip.setAttribute("ry", "2.1");
+    rect.insertAdjacentElement("afterend", strip);
+    snapshot.stickyStrips.push(strip);
+  }
+
+  private applySequenceDecorations(
+    ctx: DiagramContext,
+    presetId: string,
+    snapshot: GeometrySnapshot
+  ): void {
+    // 1. Tag vertical lifelines across both Legacy Mermaid (.actor-line) and Obsidian Pele
+    const lifelineSet = new Set<Element>();
+    ctx.svgEl.querySelectorAll(".actor-line, .pele-lifeline").forEach((el) => lifelineSet.add(el));
+
+    ctx.svgEl.querySelectorAll("line, path").forEach((el) => {
+      if (lifelineSet.has(el)) return;
+      if (
+        el.closest(
+          "defs, marker, .pele-marker, .arrowMarkerPath, .xmr-edge-hit-target, .pele-node, .pele-actor, .pele-edge, .pele-note, .pele-block, .note"
+        ) ||
+        el.classList.contains("loopLine") ||
+        el.classList.contains("messageLine0") ||
+        el.classList.contains("messageLine1") ||
+        el.hasAttribute("marker-end") ||
+        el.hasAttribute("marker-start")
+      ) {
+        return;
+      }
+
+      if (el.tagName.toLowerCase() === "line") {
+        const x1 = Number.parseFloat(el.getAttribute("x1") ?? "");
+        const y1 = Number.parseFloat(el.getAttribute("y1") ?? "");
+        const x2 = Number.parseFloat(el.getAttribute("x2") ?? "");
+        const y2 = Number.parseFloat(el.getAttribute("y2") ?? "");
+        if (isVerticalLifelineCoords(x1, y1, x2, y2)) {
+          lifelineSet.add(el);
+        }
+      } else {
+        const d = el.getAttribute("d") ?? "";
+        if (isVerticalLifelinePathD(d)) {
+          lifelineSet.add(el);
+        }
+      }
+    });
+
+    for (const lineEl of lifelineSet) {
+      lineEl.setAttribute("data-xmr-seq", "lifeline");
+      snapshot.sequenceTaggedEls.push(lineEl);
+    }
+
+    // 2. Collect actor boxes (Pele .pele-actor / .pele-node or Legacy rect.actor)
+    const actorEntries: Array<{ targetEl: Element; rectEl: SVGRectElement; xPos: number }> = [];
+    const peleActors = Array.from(ctx.svgEl.querySelectorAll(".pele-actor, .pele-node"));
+    if (peleActors.length > 0) {
+      for (const el of peleActors) {
+        const rect = el.querySelector<SVGRectElement>("rect:not(.xmr-sticky-strip)");
+        if (!rect) continue;
+        const r = rect.getBoundingClientRect();
+        const xPos =
+          r.width > 0
+            ? r.left + r.width / 2
+            : Number.parseFloat(rect.getAttribute("x") ?? "0") +
+              Number.parseFloat(rect.getAttribute("width") ?? "0") / 2;
+        actorEntries.push({ targetEl: el, rectEl: rect, xPos });
+      }
+    } else {
+      ctx.svgEl
+        .querySelectorAll<SVGRectElement>("rect.actor:not(.xmr-sticky-strip)")
+        .forEach((rect) => {
+          const r = rect.getBoundingClientRect();
+          const xPos =
+            r.width > 0
+              ? r.left + r.width / 2
+              : Number.parseFloat(rect.getAttribute("x") ?? "0") +
+                Number.parseFloat(rect.getAttribute("width") ?? "0") / 2;
+          actorEntries.push({ targetEl: rect, rectEl: rect, xPos });
+        });
+    }
+
+    if (actorEntries.length > 0) {
+      const colIndices = assignActorColumnIndices(actorEntries.map((a) => a.xPos));
+      const maxCol = Math.max(...colIndices);
+
+      if (presetId === "sticky-note") {
+        actorEntries.forEach((entry, i) => {
+          const colorIdx = colIndices[i] % 4;
+          entry.targetEl.setAttribute("data-xmr-sticky", String(colorIdx));
+          snapshot.stickyTaggedNodes.push(entry.targetEl);
+          this.injectStickyStrip(entry.rectEl, snapshot);
+        });
+      } else if (presetId === "high-contrast") {
+        actorEntries.forEach((entry, i) => {
+          const col = colIndices[i];
+          if (col === 0) {
+            entry.targetEl.setAttribute("data-xmr-role", "entry");
+            snapshot.roleTaggedNodes.push(entry.targetEl);
+          } else if (maxCol > 0 && col === maxCol) {
+            entry.targetEl.setAttribute("data-xmr-role", "terminal");
+            snapshot.roleTaggedNodes.push(entry.targetEl);
+          }
+        });
+      }
+    }
+
+    // 3. Collect sequence messages (Pele .pele-edge or Legacy messageLine0/1)
+    const peleEdges = Array.from(ctx.svgEl.querySelectorAll(".pele-edge")).filter(
+      (el) => !el.querySelector('[data-xmr-seq="lifeline"]') && !lifelineSet.has(el)
+    );
+    const legacyMessages = Array.from(
+      ctx.svgEl.querySelectorAll(
+        "line.messageLine0, line.messageLine1, path.messageLine0, path.messageLine1"
+      )
+    );
+    const messageEls = peleEdges.length > 0 ? peleEdges : legacyMessages;
+
+    if (presetId === "whiteboard-flow" && messageEls.length > 0) {
+      messageEls.forEach((msgEl, idx) => {
+        const colorIdx = idx % 4;
+        msgEl.setAttribute("data-xmr-edge-color", String(colorIdx));
+        snapshot.colorTaggedEdges.push(msgEl);
+      });
+      const msgLabels = Array.from(
+        ctx.svgEl.querySelectorAll(".pele-edge-label, text.messageText")
+      );
+      msgLabels.forEach((lblEl, idx) => {
+        lblEl.setAttribute("data-xmr-edge-color", String(idx % 4));
+        snapshot.colorTaggedEdges.push(lblEl);
+      });
+    } else if (presetId === "signal-dark" && messageEls.length > 0) {
+      messageEls.forEach((msgEl) => {
+        const isLegacyAsync = msgEl.classList.contains("messageLine1");
+        const primaryLine =
+          msgEl.tagName.toLowerCase() === "line" || msgEl.tagName.toLowerCase() === "path"
+            ? msgEl
+            : msgEl.querySelector("path:not(.pele-marker), line:not(.pele-marker)");
+        const hasDash = Boolean(primaryLine?.getAttribute("stroke-dasharray"));
+        if (!isLegacyAsync && !hasDash) {
+          msgEl.setAttribute("data-xmr-edge-role", "signal");
+          snapshot.colorTaggedEdges.push(msgEl);
+        }
+      });
+    }
+  }
+
   private applyPresetDecorations(
     ctx: DiagramContext,
     presetId: string,
     snapshot: GeometrySnapshot
   ): void {
+    const strategy = getThemeDecorationStrategy(ctx.diagramType);
     const nodeEls = Array.from(ctx.svgEl.querySelectorAll(".pele-node, .node"));
     const edgeEls = Array.from(ctx.svgEl.querySelectorAll(".pele-edge, .edgePath"));
     const edgeLabelEls = Array.from(ctx.svgEl.querySelectorAll(".pele-edge-label, .edgeLabel"));
 
     if (presetId === "whiteboard-flow") {
+      if (!strategy.allowWhiteboardEdgeCycle) return;
       const edgeBoxes: Array<{ box: Box2D; colorIdx: number; groupEl: Element }> = [];
       edgeEls.forEach((edgeEl, idx) => {
         const colorIdx = idx % 4;
@@ -440,6 +720,7 @@ export class ThemePlugin implements DiagramPlugin {
     }
 
     if (presetId === "sticky-note") {
+      if (!strategy.allowStickyStrips) return;
       const clusterColorMap = new Map<string, number>();
       const nodeClusterMap = new Map<string, string>();
 
@@ -459,6 +740,14 @@ export class ThemePlugin implements DiagramPlugin {
 
       let unclusteredIdx = 0;
       nodeEls.forEach((nodeEl) => {
+        if (
+          ctx.diagramType === "state" &&
+          (nodeEl.classList.contains("start") ||
+            nodeEl.classList.contains("end") ||
+            nodeEl.classList.contains("statediagram-cluster"))
+        ) {
+          return;
+        }
         const nodeId = ctx.diagramType === "flowchart" ? this.resolveDomNodeId(ctx, nodeEl) : null;
         const clusterId = nodeId ? nodeClusterMap.get(nodeId) : undefined;
         const colorIdx =
@@ -470,35 +759,8 @@ export class ThemePlugin implements DiagramPlugin {
         snapshot.stickyTaggedNodes.push(nodeEl);
 
         const rect = nodeEl.querySelector<SVGRectElement>("rect:not(.xmr-sticky-strip)");
-        if (!rect || rect.getAttribute("style")?.includes("fill")) return;
-
-        const w =
-          Number.parseFloat(rect.getAttribute("width") ?? "0") || rect.width?.baseVal?.value || 0;
-        const h =
-          Number.parseFloat(rect.getAttribute("height") ?? "0") || rect.height?.baseVal?.value || 0;
-        if (w <= 0 || h <= 0) return;
-
-        const existingRx = Number.parseFloat(rect.getAttribute("rx") ?? "0");
-        if (existingRx >= h * 0.42) return;
-
-        const x = rect.hasAttribute("x")
-          ? Number.parseFloat(rect.getAttribute("x") ?? "0")
-          : (rect.x?.baseVal?.value ?? -w / 2);
-        const y = rect.hasAttribute("y")
-          ? Number.parseFloat(rect.getAttribute("y") ?? "0")
-          : (rect.y?.baseVal?.value ?? -h / 2);
-
-        const strip = document.createElementNS(SVG_NS, "rect");
-        strip.classList.add("xmr-sticky-strip");
-        strip.setAttribute("pointer-events", "none");
-        strip.setAttribute("x", String(x + 0.5));
-        strip.setAttribute("y", String(y + 3));
-        strip.setAttribute("width", "4.2");
-        strip.setAttribute("height", String(Math.max(4, h - 6)));
-        strip.setAttribute("rx", "2.1");
-        strip.setAttribute("ry", "2.1");
-        rect.insertAdjacentElement("afterend", strip);
-        snapshot.stickyStrips.push(strip);
+        if (!rect) return;
+        this.injectStickyStrip(rect, snapshot);
       });
       return;
     }
@@ -594,7 +856,7 @@ export class ThemePlugin implements DiagramPlugin {
         }
       }
 
-      if (!taggedAny) {
+      if (!taggedAny && strategy.allowSignalFallbackEdge) {
         const fallbackEdge = edgeEls[edgeEls.length - 1];
         fallbackEdge.setAttribute("data-xmr-edge-role", "signal");
         snapshot.colorTaggedEdges.push(fallbackEdge);

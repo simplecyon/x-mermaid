@@ -7,6 +7,7 @@ import {
   type Box2D,
   type FlowchartGraph
 } from "../../core/graph-topology.ts";
+import { getDiagramCapabilities } from "../../core/capabilities.ts";
 import type { DiagramContext, DiagramPlugin } from "../../core/types.ts";
 import { getMessages } from "../../i18n/index.ts";
 import {
@@ -349,7 +350,7 @@ export class InteractionPlugin implements DiagramPlugin {
   }
 
   onTransform(ctx: DiagramContext): void {
-    if (this.readOnly) return;
+    if (this.readOnly || !getDiagramCapabilities(ctx.diagramType).supportsFocusCenter) return;
     const state = this.ensureState(ctx);
     ctx.registerToolbarItem({
       id: "focus-center-toggle",
@@ -852,7 +853,10 @@ export class InteractionPlugin implements DiagramPlugin {
         return;
       }
 
-      if (ctx.settings.hoverHighlight) {
+      if (
+        ctx.settings.hoverHighlight &&
+        getDiagramCapabilities(ctx.diagramType).focusMode === "topology"
+      ) {
         const edgeTarget = target.closest(
           ".pele-edge, .edgePath, path.flowchart-link, path.xmr-edge-hit-target"
         );

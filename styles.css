@@ -205,6 +205,19 @@ body .xmr-fullscreen-shell .mermaid .xmr-native-wrapper-reset {
   max-width: none;
   max-height: none;
   display: block;
+  text-align: left;
+}
+
+/* Keep Pele's observed container wider than its 640px breakpoint so gitGraph stays horizontal and pie keeps its right legend */
+body .workspace-leaf-content .markdown-source-view.mod-cm6 .cm-preview-code-block .xmr-shell .mermaid,
+body .workspace-leaf-content .markdown-source-view.mod-cm6 .cm-preview-code-block .xmr-shell .mermaid .xmr-native-wrapper-reset,
+body .workspace-leaf-content .markdown-source-view.mod-cm6 .cm-embed-block .xmr-shell .mermaid,
+body .workspace-leaf-content .markdown-source-view.mod-cm6 .cm-embed-block .xmr-shell .mermaid .xmr-native-wrapper-reset,
+body .workspace-leaf-content .markdown-preview-view .xmr-shell .mermaid,
+body .workspace-leaf-content .markdown-preview-view .xmr-shell .mermaid .xmr-native-wrapper-reset,
+body .xmr-shell .mermaid,
+body .xmr-shell .mermaid .xmr-native-wrapper-reset {
+  min-width: var(--xmr-pele-layout-width, 800px);
 }
 
 /* Floating hover-reveal toolbar */
@@ -353,7 +366,27 @@ body .xmr-fullscreen-shell button.xmr-toolbar-btn.xmr-btn-icon-only {
   font-variant-numeric: tabular-nums;
 }
 
+/* Mermaid embeds #svgId rules. Match their ID specificity via :is()
+   so inline user styles still win. Keep interaction states in the same scope. */
+:is(html, #xmr-root) {
 /* Scoped SVG Visual Restyling — Pele (Obsidian 1.15+) + Legacy Mermaid */
+body .xmr-theme-enabled .mermaid,
+body .xmr-theme-enabled .mermaid .pele,
+body .xmr-theme-enabled .mermaid svg {
+  --pele-bg: var(--xmr-pele-bg, var(--xmr-canvas-bg)) !important;
+  --pele-fg: var(--xmr-pele-fg, var(--xmr-canvas-text)) !important;
+  --pele-muted: var(--xmr-pele-muted, var(--xmr-cluster-label)) !important;
+  --pele-line: var(--xmr-pele-line, var(--xmr-edge-color)) !important;
+  --pele-surface: var(--xmr-pele-surface, var(--xmr-node-bg)) !important;
+  --pele-surface-alt: var(--xmr-pele-surface-alt, var(--xmr-cluster-bg)) !important;
+  --pele-border: var(--xmr-pele-border, var(--xmr-node-border)) !important;
+  --pele-accent: var(--xmr-accent-primary-border) !important;
+  --pele-font: var(--xmr-font-family, inherit) !important;
+  --pele-radius: var(--xmr-node-radius, 4px) !important;
+  --pele-fg-on-light: #18181B !important;
+  --pele-fg-on-dark: #F8FAFC !important;
+}
+
 body .xmr-theme-enabled .mermaid svg {
   font-family: var(--xmr-font-family, inherit);
   letter-spacing: var(--xmr-letter-spacing, 0);
@@ -441,9 +474,9 @@ body .xmr-theme-enabled .mermaid svg .xmr-cluster-fo-fit[data-xmr-lines="2"] {
   -webkit-line-clamp: 2;
 }
 
-body .xmr-theme-enabled .mermaid svg .pele-edge path:not(.pele-marker):not([style*="stroke"]),
-body .xmr-theme-enabled .mermaid svg .edgePaths path.flowchart-link:not([style*="stroke"]),
-body .xmr-theme-enabled .mermaid svg .edgePath path.path:not([style*="stroke"]) {
+body .xmr-theme-enabled .mermaid svg .pele-edge path:not(.pele-marker):not(.xmr-edge-hit-target):not([style*="stroke"]),
+body .xmr-theme-enabled .mermaid svg .edgePaths path.flowchart-link:not(.xmr-edge-hit-target):not([style*="stroke"]),
+body .xmr-theme-enabled .mermaid svg .edgePath path.path:not(.xmr-edge-hit-target):not([style*="stroke"]) {
   stroke: var(--xmr-edge-color);
   stroke-width: var(--xmr-edge-stroke-width, 1.5px);
 }
@@ -457,7 +490,9 @@ body .xmr-theme-enabled .mermaid svg .arrowMarkerPath {
 
 body .xmr-theme-enabled .mermaid svg .pele-edge-label rect,
 body .xmr-theme-enabled .mermaid svg .edgeLabel rect,
-body .xmr-theme-enabled .mermaid svg .edgeLabel .labelBkg {
+body .xmr-theme-enabled .mermaid svg .edgeLabel .labelBkg,
+body .xmr-theme-enabled .mermaid svg span.edgeLabel,
+body .xmr-theme-enabled .mermaid svg .edgeLabel p {
   fill: var(--xmr-edge-label-bg);
   background-color: var(--xmr-edge-label-bg);
 }
@@ -559,17 +594,68 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid s
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
   stroke: #38BDF8;
 }
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="0"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #38BDF8;
+  stroke: #38BDF8;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="0"] rect,
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="0"] rect {
+  stroke: #38BDF8;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="0"] .labelBkg {
+  border-color: #38BDF8;
+}
+
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
   stroke: #34D399;
 }
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="1"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #34D399;
+  stroke: #34D399;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="1"] rect,
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="1"] rect {
+  stroke: #34D399;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="1"] .labelBkg {
+  border-color: #34D399;
+}
+
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
   stroke: #FBBF24;
 }
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="2"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #FBBF24;
+  stroke: #FBBF24;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="2"] rect,
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="2"] rect {
+  stroke: #FBBF24;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="2"] .labelBkg {
+  border-color: #FBBF24;
+}
+
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.pele-marker):not(.xmr-edge-hit-target),
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) path:not(.arrowMarkerPath):not(.xmr-edge-hit-target) {
   stroke: #A78BFA;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .pele-edge[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .pele-marker,
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg:not(.xmr-focus-active) .edgePath[data-xmr-edge-color="3"]:not(.xmr-edge-hover):not(.xmr-hover-upstream):not(.xmr-hover-downstream):not(.xmr-hover-both) .arrowMarkerPath {
+  fill: #A78BFA;
+  stroke: #A78BFA;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge-label[data-xmr-edge-color="3"] rect,
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="3"] rect {
+  stroke: #A78BFA;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg .edgeLabel[data-xmr-edge-color="3"] .labelBkg {
+  border-color: #A78BFA;
 }
 
 /* 2. Sticky Note: pastel paper cards + saturated left accent bars */
@@ -660,7 +746,9 @@ body .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-x
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="0"] polygon:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="0"] polygon:not([style*="fill"]) {
   fill: #2E2A19;
   stroke: #594D24;
 }
@@ -677,7 +765,9 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="1"] polygon:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="1"] polygon:not([style*="fill"]) {
   fill: #1B2838;
   stroke: #314B6B;
 }
@@ -694,7 +784,9 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="2"] polygon:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="2"] polygon:not([style*="fill"]) {
   fill: #291F38;
   stroke: #4D386E;
 }
@@ -711,7 +803,9 @@ body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .
 }
 
 body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
-body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .pele-node[data-xmr-sticky="3"] polygon:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="sticky-note"] .mermaid svg .node[data-xmr-sticky="3"] polygon:not([style*="fill"]) {
   fill: #192E22;
   stroke: #2E5740;
 }
@@ -743,6 +837,13 @@ body .xmr-fullscreen-shell[data-xmr-preset="high-contrast"] button.xmr-fs-close-
   color: var(--xmr-cluster-label);
 }
 
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-preset="high-contrast"] select.xmr-toolbar-select,
+body:not(.theme-dark) .xmr-fullscreen-shell[data-xmr-preset="high-contrast"] select.xmr-toolbar-select {
+  background-color: #FFFFFF;
+  border-color: #D4C8AA;
+  color: #18181B;
+}
+
 body .xmr-theme-enabled[data-xmr-preset="high-contrast"] button.xmr-toolbar-btn.is-active,
 body .xmr-fullscreen-shell[data-xmr-preset="high-contrast"] button.xmr-toolbar-btn.is-active {
   color: var(--xmr-accent-primary-text);
@@ -769,10 +870,20 @@ body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node
   font-weight: 600;
 }
 
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active :is(.pele-node, .node)[data-xmr-role="decision"]:is(.xmr-focus-self, .xmr-focus-upstream, .xmr-focus-downstream, .xmr-focus-both) :is(.pele-label, .nodeLabel, text, span) {
+  fill: #FFFFFF;
+  color: #FFFFFF;
+}
+
 body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="terminal"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]),
 body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="terminal"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]) {
   fill: #0A0A0A;
   stroke: #0A0A0A;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-node[data-xmr-role="terminal"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .node[data-xmr-role="terminal"]:not(.xmr-focus-self):not(.xmr-focus-upstream):not(.xmr-focus-downstream):not(.xmr-focus-both) rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  stroke: #71717A;
 }
 
 body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg .pele-edge-label rect,
@@ -786,6 +897,11 @@ body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-
 body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .node.xmr-focus-downstream rect:not(.xmr-sticky-strip):not([style*="fill"]),
 body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active .node.xmr-focus-downstream polygon:not([style*="fill"]) {
   fill: color-mix(in srgb, #FF821C 45%, #2A1608);
+}
+
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg.xmr-focus-active :is(.pele-node, .node).xmr-focus-both :is(rect:not(.xmr-sticky-strip), polygon, circle, ellipse, > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target)):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-preset="high-contrast"] .mermaid svg :is(.pele-node, .node).xmr-hover-both :is(rect:not(.xmr-sticky-strip), polygon, circle, ellipse, > path:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target)):not([style*="fill"]) {
+  fill: color-mix(in srgb, #FF821C 38%, #134334);
 }
 
 /* 4. Signal Dark: always-dark obsidian dot matrix + electric cobalt signal paths */
@@ -935,12 +1051,102 @@ body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg:not(.xmr-foc
   stroke: #2F74FF;
 }
 
-body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .pele-cluster-label,
-body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .pele-cluster text,
-body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .cluster-label .nodeLabel,
-body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg .cluster-label text {
-  letter-spacing: 0.06em;
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"]:is([data-xmr-diagram-type="flowchart"], [data-xmr-diagram-type="state"]) .mermaid svg .pele-cluster-label,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"]:is([data-xmr-diagram-type="flowchart"], [data-xmr-diagram-type="state"]) .mermaid svg .pele-cluster text,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"]:is([data-xmr-diagram-type="flowchart"], [data-xmr-diagram-type="state"]) .mermaid svg .cluster-label .nodeLabel,
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"]:is([data-xmr-diagram-type="flowchart"], [data-xmr-diagram-type="state"]) .mermaid svg .cluster-label text {
+  letter-spacing: 0.02em;
+  font-size: 11.5px;
   text-transform: uppercase;
+}
+
+/* Compact Signal Dark monospace metrics across both Pele classless <text> and Legacy Mermaid boxes */
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"]:is([data-xmr-diagram-type="gitGraph"], [data-xmr-diagram-type="gantt"]) .mermaid svg text {
+  font-size: 10px;
+}
+
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"]:is([data-xmr-diagram-type="timeline"], [data-xmr-diagram-type="journey"], [data-xmr-diagram-type="quadrant"], [data-xmr-diagram-type="pie"]) .mermaid svg text {
+  font-size: 11px;
+}
+
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"]:is([data-xmr-diagram-type="flowchart"], [data-xmr-diagram-type="state"], [data-xmr-diagram-type="class"], [data-xmr-diagram-type="er"], [data-xmr-diagram-type="sequence"], [data-xmr-diagram-type="mindmap"]) .mermaid svg text {
+  font-size: 11.5px;
+}
+
+body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg {
+  > text:first-of-type,
+  .titleText,
+  .pieTitleText,
+  .title text {
+    font-size: 13.5px;
+  }
+
+  .pele-node :is(.pele-label, text, span, p),
+  .node :is(.nodeLabel, text, span, p) {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .pele-edge-label :is(text, span, p),
+  .edgeLabel :is(span, p) {
+    font-size: 11px;
+  }
+
+  text.actor,
+  text.actor > tspan,
+  .pele-actor :is(text, .pele-label),
+  text.messageText,
+  text.noteText,
+  .pele-note :is(text, .pele-label) {
+    font-size: 11.5px;
+  }
+
+  .members-group :is(text, tspan, span, p),
+  .methods-group :is(text, tspan, span, p),
+  .annotation-group :is(text, tspan, span, p),
+  text.er.entityLabel,
+  .er :is(text, tspan, span, p) {
+    font-size: 11px;
+  }
+
+  .mindmap-node :is(text, tspan, span, p, div) {
+    font-size: 11.5px;
+  }
+
+  .timeline-node :is(text, tspan, span, p, div),
+  .taskWrapper :is(text, tspan, span, p, div),
+  .eventWrapper :is(text, tspan, span, p, div) {
+    font-size: 11px;
+  }
+
+  text.task,
+  div.task,
+  .task :is(div, span, p),
+  text.journey-section,
+  div.journey-section,
+  .journey-section :is(div, span, p) {
+    font-size: 11px;
+  }
+
+  .taskText,
+  .taskTextOutsideRight,
+  .taskTextOutsideLeft,
+  .sectionTitle,
+  .grid .tick text {
+    font-size: 10px;
+  }
+
+  .branchLabel :is(text, tspan, span, p),
+  .commit-label,
+  .tag-label {
+    font-size: 10px;
+  }
+
+  .quadrant text,
+  .data-point text,
+  .labels text {
+    font-size: 11px;
+  }
 }
 
 body .xmr-theme-enabled[data-xmr-preset] .mermaid svg .pele-cluster text.xmr-cluster-title.xmr-cluster-title-tight,
@@ -973,6 +1179,8 @@ body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-ac
   cursor: pointer;
 }
 
+}
+
 /* Flowing edge motion */
 @keyframes xmr-edge-flow {
   from {
@@ -983,8 +1191,10 @@ body .xmr-theme-enabled[data-xmr-preset="signal-dark"] .mermaid svg.xmr-focus-ac
   }
 }
 
-body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .xmr-flow-edge:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target),
-body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .pele-edge path:not(.pele-marker):not(.xmr-edge-hit-target),
+:is(html, #xmr-root) {
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .xmr-flow-edge:not(.pele-marker):not(.arrowMarkerPath):not(.xmr-edge-hit-target):not([data-xmr-seq="lifeline"]):not(.actor-line):not(.pele-lifeline):not(.loopLine),
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .pele-edge path:not(.pele-marker):not(.xmr-edge-hit-target):not([data-xmr-seq="lifeline"]),
+body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .pele-edge line:not(.pele-marker):not([data-xmr-seq="lifeline"]),
 body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .edgePaths path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
 body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) .edgePath path:not(.arrowMarkerPath):not(.xmr-edge-hit-target),
 body .xmr-motion-on .mermaid svg:not(.xmr-focus-active) path.flowchart-link:not(.xmr-edge-hit-target),
@@ -998,9 +1208,17 @@ body .xmr-motion-on .mermaid svg.xmr-focus-active .xmr-edge-flowing:not(.xmr-edg
 }
 
 /* Invisible wide hit target for thin edges */
+body .xmr-theme-enabled .mermaid svg .pele-edge path.xmr-edge-hit-target,
+body .xmr-theme-enabled .mermaid svg .edgePath path.xmr-edge-hit-target,
+body .xmr-theme-enabled .mermaid svg path.xmr-edge-hit-target,
+body .xmr-shell .mermaid svg .pele-edge path.xmr-edge-hit-target,
+body .xmr-shell .mermaid svg .edgePath path.xmr-edge-hit-target,
 body .xmr-shell .mermaid svg path.xmr-edge-hit-target,
+body .xmr-fullscreen-shell .mermaid svg .pele-edge path.xmr-edge-hit-target,
+body .xmr-fullscreen-shell .mermaid svg .edgePath path.xmr-edge-hit-target,
 body .xmr-fullscreen-shell .mermaid svg path.xmr-edge-hit-target {
   stroke: transparent;
+  stroke-width: 14px;
   fill: none;
   animation: none;
   stroke-dasharray: none;
@@ -1732,8 +1950,10 @@ body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .pele-edge-label.xmr-fo
 body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label span,
 body .xmr-fullscreen-shell .mermaid svg.xmr-focus-active .edgeLabel.xmr-focus-edge-label p {
   font-weight: 600;
-  color: var(--xmr-node-text, var(--xmr-edge-label-text));
-  fill: var(--xmr-node-text, var(--xmr-edge-label-text));
+  color: var(--xmr-edge-label-text);
+  fill: var(--xmr-edge-label-text);
+}
+
 }
 
 /* Floating selection micro-bar */
@@ -2106,24 +2326,1793 @@ body .xmr-fullscreen-shell .xmr-fs-dock button.xmr-toolbar-btn.xmr-btn-icon-only
   width: 100%;
 }
 
+:is(html, #xmr-root) {
+/* Sequence Diagram Support (Pele + Legacy Mermaid) */
+
+/* Lifelines: crisp dashed vertical axes, never animated by edge flow */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg [data-xmr-seq="lifeline"],
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg line.actor-line,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-lifeline,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg.pele-sequence line[data-xmr-seq="lifeline"],
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg.pele-sequence path[data-xmr-seq="lifeline"] {
+  stroke: color-mix(in srgb, var(--xmr-cluster-border, var(--xmr-edge-color)) 72%, var(--xmr-edge-color));
+  stroke-width: 1.25px;
+  stroke-dasharray: 4 4;
+  opacity: 0.85;
+  animation: none;
+  fill: none;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="signal-dark"] .mermaid svg [data-xmr-seq="lifeline"],
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="signal-dark"] .mermaid svg line.actor-line,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="signal-dark"] .mermaid svg .pele-lifeline {
+  stroke: #3A4256;
+  opacity: 0.92;
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg [data-xmr-seq="lifeline"],
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg line.actor-line,
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-lifeline {
+  stroke: #9C9482;
+  stroke-dasharray: 5 4;
+  opacity: 0.78;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg [data-xmr-seq="lifeline"],
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg line.actor-line,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-lifeline {
+  stroke: #52525B;
+  stroke-dasharray: 5 4;
+  opacity: 0.85;
+}
+
+/* Actors (Legacy Mermaid rect.actor + Pele .pele-actor) */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg rect.actor:not(.xmr-sticky-strip):not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-actor rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: var(--xmr-node-bg);
+  stroke: var(--xmr-node-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.2px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-shadow="soft"] .mermaid svg rect.actor:not(.xmr-sticky-strip),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-shadow="soft"] .mermaid svg .pele-actor,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg rect.actor:not(.xmr-sticky-strip),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-actor {
+  filter: drop-shadow(0 3px 8px rgba(15, 23, 42, 0.065));
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor:not(.xmr-sticky-strip),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor {
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.09));
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.actor,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.actor > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-actor text,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-actor .pele-label {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-node-text);
+  color: var(--xmr-node-text);
+  font-weight: var(--xmr-node-font-weight, 500);
+}
+
+/* Messages & Arrowheads */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg line.messageLine0:not([style*="stroke"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg line.messageLine1:not([style*="stroke"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg path.messageLine0:not([style*="stroke"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg path.messageLine1:not([style*="stroke"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-edge line:not(.pele-marker):not([data-xmr-seq="lifeline"]):not([style*="stroke"]) {
+  stroke: var(--xmr-edge-color);
+  stroke-width: var(--xmr-edge-stroke-width, 1.5px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.messageText,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.messageText > tspan {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-edge-label-text);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg marker:is(#arrowhead, [id$="-arrowhead"]) path,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg marker:is(#filled-head, [id$="-filled-head"]) path,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg marker:is(#crosshead, [id$="-crosshead"]) path {
+  fill: var(--xmr-edge-color);
+  stroke: var(--xmr-edge-color);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg marker:is(#sequencenumber, [id$="-sequencenumber"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg marker:is(#sequencenumber, [id$="-sequencenumber"]) circle {
+  fill: var(--xmr-cluster-label);
+  stroke: var(--xmr-cluster-label);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.sequenceNumber {
+  fill: var(--xmr-canvas-bg);
+  font-family: var(--xmr-font-family, inherit);
+  font-weight: 600;
+}
+
+/* Notes */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg rect.note:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-note rect:not([style*="fill"]) {
+  fill: var(--xmr-accent-decision-bg);
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.1px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.noteText,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.noteText > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-note text,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-note .pele-label {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-accent-decision-text);
+  color: var(--xmr-accent-decision-text);
+}
+
+/* Activations */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg rect.activation0,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg rect.activation1,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg rect.activation2,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-activation rect {
+  fill: color-mix(in srgb, var(--xmr-accent-primary-bg, #e1f5ee) 72%, var(--xmr-node-bg, #f1efe8));
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: 1px;
+}
+
+/* Loop / Alt / Opt Blocks */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg line.loopLine,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-block rect:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg .pele-block line {
+  stroke: var(--xmr-cluster-border);
+  stroke-width: var(--xmr-cluster-stroke-width, 1px);
+  stroke-dasharray: var(--xmr-cluster-dasharray, 4 3);
+  animation: none;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg polygon.labelBox,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg rect.labelBox {
+  fill: var(--xmr-cluster-bg);
+  stroke: var(--xmr-cluster-border);
+  stroke-width: var(--xmr-cluster-stroke-width, 1px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg rect.rect:not([style*="fill"]) {
+  fill: var(--xmr-cluster-bg);
+  stroke: var(--xmr-cluster-border);
+  stroke-width: var(--xmr-cluster-stroke-width, 1px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.sectionTitle,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.loopText,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.loopText > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.labelText,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"] .mermaid svg text.labelText > tspan {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-cluster-label);
+  font-weight: var(--xmr-cluster-font-weight, 600);
+}
+
+/* Sequence 5-Preset Signatures */
+
+/* Whiteboard Flow: 4-color message lines */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="0"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg line[data-xmr-edge-color="0"],
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg path[data-xmr-edge-color="0"] {
+  stroke: #22A6D8;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="0"] .pele-marker {
+  fill: #22A6D8;
+  stroke: #22A6D8;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="1"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg line[data-xmr-edge-color="1"],
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg path[data-xmr-edge-color="1"] {
+  stroke: #2BB673;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="1"] .pele-marker {
+  fill: #2BB673;
+  stroke: #2BB673;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="2"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg line[data-xmr-edge-color="2"],
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg path[data-xmr-edge-color="2"] {
+  stroke: #E5A024;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="2"] .pele-marker {
+  fill: #E5A024;
+  stroke: #E5A024;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="3"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg line[data-xmr-edge-color="3"],
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg path[data-xmr-edge-color="3"] {
+  stroke: #8B6CE8;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="3"] .pele-marker {
+  fill: #8B6CE8;
+  stroke: #8B6CE8;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="0"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg line[data-xmr-edge-color="0"],
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg path[data-xmr-edge-color="0"] {
+  stroke: #38BDF8;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="0"] .pele-marker {
+  fill: #38BDF8;
+  stroke: #38BDF8;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="1"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg line[data-xmr-edge-color="1"],
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg path[data-xmr-edge-color="1"] {
+  stroke: #34D399;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="1"] .pele-marker {
+  fill: #34D399;
+  stroke: #34D399;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="2"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg line[data-xmr-edge-color="2"],
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg path[data-xmr-edge-color="2"] {
+  stroke: #FBBF24;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="2"] .pele-marker {
+  fill: #FBBF24;
+  stroke: #FBBF24;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="3"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg line[data-xmr-edge-color="3"],
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg path[data-xmr-edge-color="3"] {
+  stroke: #A78BFA;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="whiteboard-flow"] .mermaid svg .pele-edge[data-xmr-edge-color="3"] .pele-marker {
+  fill: #A78BFA;
+  stroke: #A78BFA;
+}
+
+/* Sticky Note: participant column pastels + left accent strips */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.xmr-sticky-strip {
+  stroke: none;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="0"]:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #FEF7D6;
+  stroke: #EFE099;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="0"] + rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="0"] rect.xmr-sticky-strip {
+  fill: #F5D90A;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="1"]:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #DCEBFB;
+  stroke: #B7D5F7;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="1"] + rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="1"] rect.xmr-sticky-strip {
+  fill: #3B82F6;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="2"]:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #EFE5FC;
+  stroke: #D6BEF8;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="2"] + rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="2"] rect.xmr-sticky-strip {
+  fill: #A855F7;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="3"]:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #DFF5E9;
+  stroke: #B2E4C9;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="3"] + rect.xmr-sticky-strip,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="3"] rect.xmr-sticky-strip {
+  fill: #22C55E;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="0"]:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="0"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #2E2A19;
+  stroke: #594D24;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="0"] + rect.xmr-sticky-strip,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="0"] rect.xmr-sticky-strip {
+  fill: #FACC15;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="1"]:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="1"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #1B2838;
+  stroke: #314B6B;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="1"] + rect.xmr-sticky-strip,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="1"] rect.xmr-sticky-strip {
+  fill: #60A5FA;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="2"]:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="2"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #291F38;
+  stroke: #4D386E;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="2"] + rect.xmr-sticky-strip,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="2"] rect.xmr-sticky-strip {
+  fill: #C084FC;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="3"]:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="3"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #192E22;
+  stroke: #2E5740;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="3"] + rect.xmr-sticky-strip,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="3"] rect.xmr-sticky-strip {
+  fill: #4ADE80;
+}
+
+/* High Contrast: entry caller (orange) & terminal participant (solid black) */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg rect.actor[data-xmr-role="entry"]:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-actor[data-xmr-role="entry"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: var(--xmr-accent-decision-bg);
+  stroke: var(--xmr-accent-decision-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg rect.actor[data-xmr-role="entry"] ~ text.actor,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg rect.actor[data-xmr-role="entry"] ~ text.actor > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-actor[data-xmr-role="entry"] text,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-actor[data-xmr-role="entry"] .pele-label {
+  fill: var(--xmr-accent-decision-text);
+  color: var(--xmr-accent-decision-text);
+  font-weight: 600;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg rect.actor[data-xmr-role="terminal"]:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-actor[data-xmr-role="terminal"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  fill: #0A0A0A;
+  stroke: #0A0A0A;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg rect.actor[data-xmr-role="terminal"]:not([style*="fill"]),
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-actor[data-xmr-role="terminal"] rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+  stroke: #71717A;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg rect.actor[data-xmr-role="terminal"] ~ text.actor,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg rect.actor[data-xmr-role="terminal"] ~ text.actor > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-actor[data-xmr-role="terminal"] text,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg .pele-actor[data-xmr-role="terminal"] .pele-label {
+  fill: #FFFFFF;
+  color: #FFFFFF;
+}
+
+/* High Contrast Sequence visual polish: 2-tier messages, readable halos, drafting notes & bold block badges */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg {
+  text.messageText,
+  text.messageText > tspan {
+    paint-order: stroke fill;
+    stroke: var(--xmr-canvas-bg);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    font-weight: 500;
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg {
+  line.messageLine0:not([style*="stroke"]),
+  path.messageLine0:not([style*="stroke"]) {
+    stroke: #18181B;
+    stroke-width: 1.8px;
+  }
+
+  line.messageLine1:not([style*="stroke"]),
+  path.messageLine1:not([style*="stroke"]) {
+    stroke: #52525B;
+    stroke-width: 1.4px;
+  }
+
+  rect.note:not([style*="fill"]),
+  .pele-note rect:not([style*="fill"]) {
+    fill: #FFF3D6;
+    stroke: #FF821C;
+    stroke-width: 1.5px;
+  }
+
+  text.noteText,
+  text.noteText > tspan,
+  .pele-note :is(text, .pele-label) {
+    fill: #18181B;
+    color: #18181B;
+  }
+
+  rect.activation0,
+  rect.activation1,
+  rect.activation2,
+  .pele-activation rect {
+    fill: #D1FAE5;
+    stroke: #059669;
+    stroke-width: 1.4px;
+  }
+
+  polygon.labelBox,
+  rect.labelBox {
+    fill: #18181B;
+    stroke: #18181B;
+  }
+
+  text.labelText,
+  text.labelText > tspan {
+    fill: #FFFFFF;
+    font-weight: 700;
+  }
+
+  line.loopLine {
+    stroke: #52525B;
+    stroke-width: 1.4px;
+    stroke-dasharray: 6 4;
+  }
+
+  text.loopText,
+  text.loopText > tspan {
+    fill: #18181B;
+    font-weight: 600;
+  }
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="high-contrast"] .mermaid svg {
+  line.messageLine0:not([style*="stroke"]),
+  path.messageLine0:not([style*="stroke"]) {
+    stroke: #F4F4F5;
+    stroke-width: 1.8px;
+  }
+
+  line.messageLine1:not([style*="stroke"]),
+  path.messageLine1:not([style*="stroke"]) {
+    stroke: #A1A1AA;
+    stroke-width: 1.4px;
+  }
+
+  rect.note:not([style*="fill"]),
+  .pele-note rect:not([style*="fill"]) {
+    fill: #241C14;
+    stroke: #FB923C;
+    stroke-width: 1.5px;
+  }
+
+  text.noteText,
+  text.noteText > tspan,
+  .pele-note :is(text, .pele-label) {
+    fill: #FAF9F5;
+    color: #FAF9F5;
+  }
+
+  rect.activation0,
+  rect.activation1,
+  rect.activation2,
+  .pele-activation rect {
+    fill: #0F382B;
+    stroke: #34D399;
+    stroke-width: 1.4px;
+  }
+
+  polygon.labelBox,
+  rect.labelBox {
+    fill: #27272B;
+    stroke: #FF821C;
+  }
+
+  text.labelText,
+  text.labelText > tspan {
+    fill: #FAF9F5;
+    font-weight: 700;
+  }
+
+  line.loopLine {
+    stroke: #71717A;
+    stroke-width: 1.4px;
+    stroke-dasharray: 6 4;
+  }
+
+  text.loopText,
+  text.loopText > tspan {
+    fill: #E4E4E7;
+    font-weight: 600;
+  }
+}
+
+/* Sticky Note legacy & Pele actor text contrast */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="0"] ~ text.actor,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="0"] ~ text.actor > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="0"] :is(text, .pele-label) {
+  fill: #2D2A1E;
+  color: #2D2A1E;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="1"] ~ text.actor,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="1"] ~ text.actor > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="1"] :is(text, .pele-label) {
+  fill: #1E2B3C;
+  color: #1E2B3C;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="2"] ~ text.actor,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="2"] ~ text.actor > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="2"] :is(text, .pele-label) {
+  fill: #2D2140;
+  color: #2D2140;
+}
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="3"] ~ text.actor,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="3"] ~ text.actor > tspan,
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="3"] :is(text, .pele-label) {
+  fill: #193224;
+  color: #193224;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="0"] ~ text.actor,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="0"] ~ text.actor > tspan,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="0"] :is(text, .pele-label) {
+  fill: #F5F0D8;
+  color: #F5F0D8;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="1"] ~ text.actor,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="1"] ~ text.actor > tspan,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="1"] :is(text, .pele-label) {
+  fill: #DFECFC;
+  color: #DFECFC;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="2"] ~ text.actor,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="2"] ~ text.actor > tspan,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="2"] :is(text, .pele-label) {
+  fill: #EDE4FC;
+  color: #EDE4FC;
+}
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="3"] ~ text.actor,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg rect.actor[data-xmr-sticky="3"] ~ text.actor > tspan,
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="sticky-note"] .mermaid svg .pele-actor[data-xmr-sticky="3"] :is(text, .pele-label) {
+  fill: #DCF5E6;
+  color: #DCF5E6;
+}
+
+/* Signal Dark: cobalt signal calls, 3-tier hierarchy & high-contrast sequence badges */
+body .xmr-theme-enabled[data-xmr-diagram-type="sequence"][data-xmr-preset="signal-dark"] .mermaid svg {
+  .pele-edge[data-xmr-edge-role="signal"] :is(line, path):not(.pele-marker):not([data-xmr-seq="lifeline"]),
+  line[data-xmr-edge-role="signal"],
+  path[data-xmr-edge-role="signal"] {
+    stroke: #2F74FF;
+    stroke-width: 2px;
+    filter: drop-shadow(0 0 5px rgba(47, 116, 255, 0.5));
+  }
+
+  .pele-edge[data-xmr-edge-role="signal"] .pele-marker {
+    fill: #2F74FF;
+    stroke: #2F74FF;
+  }
+
+  line.messageLine1:not([style*="stroke"]),
+  path.messageLine1:not([style*="stroke"]) {
+    stroke: #64748B;
+  }
+
+  marker:is(#arrowhead, [id$="-arrowhead"]) path,
+  marker:is(#filled-head, [id$="-filled-head"]) path,
+  marker:is(#crosshead, [id$="-crosshead"]) path {
+    fill: #6B7894;
+    stroke: #6B7894;
+  }
+
+  marker:is(#sequencenumber, [id$="-sequencenumber"]),
+  marker:is(#sequencenumber, [id$="-sequencenumber"]) circle {
+    fill: #1D4ED8;
+    stroke: #3B82F6;
+  }
+
+  text.sequenceNumber {
+    fill: #F8FAFC;
+  }
+
+  line.loopLine,
+  rect.rect:not([style*="fill"]),
+  polygon.labelBox,
+  rect.labelBox {
+    stroke: #3B4254;
+  }
+}
+
+/* Calm hover feedback on Sequence actors & messages */
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg rect.actor,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg .pele-actor rect,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg line.messageLine0,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg line.messageLine1,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg path.messageLine0,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg path.messageLine1,
+body .xmr-fullscreen-shell[data-xmr-diagram-type="sequence"] .mermaid svg rect.actor,
+body .xmr-fullscreen-shell[data-xmr-diagram-type="sequence"] .mermaid svg .pele-actor rect {
+  transition: stroke 140ms ease, stroke-width 140ms ease, filter 140ms ease;
+}
+
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg rect.actor:hover,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg .pele-actor:hover rect:not(.xmr-sticky-strip),
+body .xmr-fullscreen-shell[data-xmr-diagram-type="sequence"] .mermaid svg rect.actor:hover,
+body .xmr-fullscreen-shell[data-xmr-diagram-type="sequence"] .mermaid svg .pele-actor:hover rect:not(.xmr-sticky-strip) {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.9px);
+}
+
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg line.messageLine0:hover,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg line.messageLine1:hover,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg path.messageLine0:hover,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg path.messageLine1:hover,
+body .xmr-shell[data-xmr-diagram-type="sequence"] .mermaid svg .pele-edge:hover line:not(.pele-marker):not([data-xmr-seq="lifeline"]),
+body .xmr-fullscreen-shell[data-xmr-diagram-type="sequence"] .mermaid svg line.messageLine0:hover,
+body .xmr-fullscreen-shell[data-xmr-diagram-type="sequence"] .mermaid svg line.messageLine1:hover {
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-edge-stroke-width, 1.5px) + 0.9px);
+}
+
+/* Multi-Diagram Theme Parity (P0) */
+
+/* Guard static diagrams from flowing dash animations */
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg path,
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg path,
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg path,
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg path,
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg path,
+body .xmr-theme-enabled[data-xmr-diagram-type="gitGraph"] .mermaid svg path,
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"] .mermaid svg path,
+body .xmr-theme-enabled[data-xmr-diagram-type="timeline"] .mermaid svg path,
+body .xmr-theme-enabled[data-xmr-diagram-type="quadrant"] .mermaid svg path {
+  animation: none;
+}
+
+/* 1. State Diagram (stateDiagram-v2) */
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .statediagram-state rect.basic:not([style*="fill"]) {
+  fill: var(--xmr-node-bg);
+  stroke: var(--xmr-node-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.2px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .statediagram-cluster rect:not([style*="fill"]) {
+  fill: var(--xmr-cluster-bg);
+  stroke: var(--xmr-cluster-border);
+  stroke-width: var(--xmr-cluster-stroke-width, 1px);
+  stroke-dasharray: var(--xmr-cluster-dasharray, 4 3);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .statediagram-cluster rect.inner:not([style*="fill"]) {
+  fill: var(--xmr-canvas-bg);
+  stroke: var(--xmr-cluster-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .statediagram-note rect:not([style*="fill"]) {
+  fill: var(--xmr-accent-decision-bg);
+  stroke: var(--xmr-accent-decision-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .statediagram-note text,
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .statediagram-note span {
+  fill: var(--xmr-accent-decision-text);
+  color: var(--xmr-accent-decision-text);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg circle.state-start,
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .node.start circle {
+  fill: var(--xmr-accent-primary-border);
+  stroke: var(--xmr-accent-primary-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg circle.state-end,
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .node.end circle:first-of-type {
+  fill: var(--xmr-canvas-bg);
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: 2px;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg circle.state-end + circle,
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .node.end circle:last-of-type:not(:first-of-type) {
+  fill: var(--xmr-accent-decision-border);
+  stroke: none;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg path.transition:not([style*="stroke"]) {
+  stroke: var(--xmr-edge-color);
+  stroke-width: var(--xmr-edge-stroke-width, 1.5px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg :is(.statediagram-barb polygon, .node polygon):not([style*="fill"]) {
+  fill: var(--xmr-accent-decision-bg);
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.2px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg rect.fork-join {
+  fill: var(--xmr-accent-primary-border);
+  stroke: var(--xmr-accent-primary-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg line.divider {
+  stroke: var(--xmr-node-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .node.end path:first-of-type {
+  fill: var(--xmr-canvas-bg);
+  stroke: var(--xmr-accent-decision-border);
+  stroke-width: 2px;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg .node.end path:last-of-type:not(:first-of-type) {
+  fill: var(--xmr-accent-decision-border);
+  stroke: none;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"][data-xmr-preset="signal-dark"] .mermaid svg {
+  .statediagram-state rect.basic:not([style*="fill"]),
+  .node rect:not(.xmr-sticky-strip):not([style*="fill"]) {
+    stroke: #3B4254;
+  }
+
+  .statediagram-cluster rect:not([style*="fill"]) {
+    stroke: #384152;
+  }
+
+  path.transition:not([style*="stroke"]) {
+    stroke: #64748B;
+  }
+
+  marker path {
+    fill: #64748B;
+    stroke: #64748B;
+  }
+}
+
+/* 2. Class Diagram (classDiagram) */
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg g.classGroup rect:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg .node .label-container path:not([style*="fill"]) {
+  fill: var(--xmr-node-bg);
+  stroke: var(--xmr-node-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.2px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg g.classGroup line,
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg .divider path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--xmr-node-border) 68%, transparent);
+  stroke-width: 1px;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg g.classGroup text,
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg .classTitle,
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg :is(.members-group, .methods-group, .annotation-group, .label-group) :is(text, tspan, span, p) {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-node-text);
+  color: var(--xmr-node-text);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg .classLabel .label {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-edge-label-text);
+  color: var(--xmr-edge-label-text);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg .classTitle {
+  font-weight: var(--xmr-cluster-font-weight, 600);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg .classLabel .box {
+  fill: var(--xmr-edge-label-bg);
+  stroke: var(--xmr-cluster-border);
+  opacity: 0.92;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="class"] .mermaid svg path.relation:not([style*="stroke"]) {
+  stroke: var(--xmr-edge-color);
+  stroke-width: var(--xmr-edge-stroke-width, 1.5px);
+}
+
+/* Mermaid sets class and ER markers with !important. Preserve hollow endpoints. */
+body .xmr-theme-enabled:is([data-xmr-diagram-type="class"], [data-xmr-diagram-type="er"]) .mermaid svg {
+  marker, marker :is(path, circle) { stroke: var(--xmr-edge-color) !important; }
+  marker:is(.aggregation, .extension, [id*="aggregation"], [id*="extension"]),
+  marker:is(.aggregation, .extension, [id*="aggregation"], [id*="extension"]) path,
+  marker:is([id*="ZERO_OR_ONE"], [id*="ZERO_OR_MORE"], [id*="zero_or_one" i], [id*="zero_or_more" i]) circle {
+    fill: var(--xmr-canvas-bg) !important;
+  }
+  marker:is(.composition, .dependency, [id*="composition"], [id*="dependency"]),
+  marker:is(.composition, .dependency, [id*="composition"], [id*="dependency"]) path {
+    fill: var(--xmr-edge-color) !important;
+  }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="class"][data-xmr-preset="signal-dark"] .mermaid svg {
+  g.classGroup rect:not([style*="fill"]),
+  .node rect:not(.xmr-sticky-strip):not([style*="fill"]),
+  .node .label-container path:not([style*="fill"]) {
+    fill: #11141C;
+    stroke: #3B4254;
+  }
+
+  g.classGroup line,
+  .divider path {
+    stroke: #3B4254;
+  }
+
+  .annotation-group :is(text, tspan, span, p) {
+    fill: #38BDF8;
+    color: #38BDF8;
+  }
+
+  path.relation:not([style*="stroke"]) {
+    stroke: #64748B;
+  }
+
+  marker, marker :is(path, circle) {
+    stroke: #64748B !important;
+  }
+
+  marker:is(.composition, .dependency, [id*="composition"], [id*="dependency"]),
+  marker:is(.composition, .dependency, [id*="composition"], [id*="dependency"]) path {
+    fill: #64748B !important;
+  }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="state"] .mermaid svg marker path {
+  fill: var(--xmr-edge-color);
+  stroke: var(--xmr-edge-color);
+}
+
+/* 3. Entity-Relationship Diagram (erDiagram) */
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg rect.er.entityBox:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg .node.er rect:not([style*="fill"]) {
+  fill: var(--xmr-node-bg);
+  stroke: var(--xmr-node-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.2px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg :is(rect.er.attributeBoxOdd, path.row-rect-odd, .row-rect-odd path):not([style*="fill"]) {
+  fill: var(--xmr-node-bg);
+  stroke: var(--xmr-node-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg :is(rect.er.attributeBoxEven, path.row-rect-even, .row-rect-even path):not([style*="fill"]) {
+  fill: color-mix(in srgb, var(--xmr-node-bg) 72%, var(--xmr-canvas-bg));
+  stroke: var(--xmr-node-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg text.er.entityLabel,
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg .er :is(text, tspan, span, p) {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-node-text);
+  color: var(--xmr-node-text);
+  font-weight: var(--xmr-node-font-weight, 500);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg path.relationshipLine:not([style*="stroke"]) {
+  stroke: var(--xmr-edge-color);
+  stroke-width: var(--xmr-edge-stroke-width, 1.5px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg rect.er.relationshipLabelBox {
+  fill: var(--xmr-edge-label-bg);
+  opacity: 0.94;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="er"] .mermaid svg text.er.relationshipLabel {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-edge-label-text);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="er"][data-xmr-preset="signal-dark"] .mermaid svg {
+  rect.er.entityBox:not([style*="fill"]),
+  .node.er rect:not([style*="fill"]),
+  .outer-path path:not([style*="fill"]) {
+    fill: #131B2E;
+    stroke: #3B465E;
+  }
+
+  :is(rect.er.attributeBoxOdd, path.row-rect-odd, .row-rect-odd path):not([style*="fill"]) {
+    fill: #0E1118;
+    stroke: #2E364A;
+  }
+
+  :is(rect.er.attributeBoxEven, path.row-rect-even, .row-rect-even path):not([style*="fill"]) {
+    fill: #151924;
+    stroke: #2E364A;
+  }
+
+  path.relationshipLine:not([style*="stroke"]) {
+    stroke: #64748B;
+  }
+
+  marker, marker :is(path, circle) {
+    stroke: #64748B !important;
+  }
+
+  marker:is([id*="ZERO_OR_ONE"], [id*="ZERO_OR_MORE"], [id*="zero_or_one" i], [id*="zero_or_more" i]) circle {
+    fill: #0D0E12 !important;
+  }
+
+  rect.er.relationshipLabelBox {
+    fill: #141824;
+    stroke: #2E364A;
+    stroke-width: 1px;
+  }
+}
+
+/* 4. Mindmap */
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-edges path:not([style*="stroke"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg path.edge:not([style*="stroke"]) {
+  stroke: var(--xmr-edge-color);
+  stroke-width: var(--xmr-edge-stroke-width, 1.6px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node .node-bkg:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node rect:not([style*="fill"]),
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node circle:not([style*="fill"]) {
+  fill: var(--xmr-node-bg);
+  stroke: var(--xmr-node-border);
+  stroke-width: var(--xmr-node-stroke-width, 1.2px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node [class*="node-line-"] {
+  stroke: var(--xmr-node-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node.section-root .node-bkg,
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node.section-root rect,
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node.section-root circle {
+  fill: var(--xmr-accent-primary-bg);
+  stroke: var(--xmr-accent-primary-border);
+  stroke-width: calc(var(--xmr-node-stroke-width, 1.2px) + 0.5px);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node.section-root :is(text, tspan, span, p, div) {
+  fill: var(--xmr-accent-primary-text);
+  color: var(--xmr-accent-primary-text);
+  font-weight: 600;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node:is(.section-0, .section-4) :is(.node-bkg, rect, circle) {
+  fill: color-mix(in srgb, var(--xmr-accent-primary-bg) 42%, var(--xmr-node-bg));
+  stroke: var(--xmr-accent-primary-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node:is(.section-1, .section-5) :is(.node-bkg, rect, circle) {
+  fill: color-mix(in srgb, var(--xmr-accent-decision-bg) 42%, var(--xmr-node-bg));
+  stroke: var(--xmr-accent-decision-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node:is(.section-2, .section-6) :is(.node-bkg, rect, circle) {
+  fill: color-mix(in srgb, var(--xmr-accent-focus-bg) 42%, var(--xmr-node-bg));
+  stroke: var(--xmr-accent-focus-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node:is(.section-3, .section-7) :is(.node-bkg, rect, circle) {
+  fill: color-mix(in srgb, var(--xmr-cluster-label) 18%, var(--xmr-node-bg));
+  stroke: var(--xmr-cluster-label);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .mindmap-node:not(.section-root) :is(text, tspan, span, p, div) {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-node-text);
+  color: var(--xmr-node-text);
+}
+
+/* Pele Mindmap: keep bare text leaves readable against canvas, and pair boxed pills with node surface */
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .pele-node:has(rect, circle, ellipse, path, polygon) :is(rect, circle, ellipse, path, polygon) {
+  fill: var(--xmr-node-bg);
+  fill-opacity: 1 !important;
+  stroke: var(--xmr-node-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .pele-node:has(rect, circle, ellipse, path, polygon) :is(.pele-label, text, tspan, span, p) {
+  fill: var(--xmr-node-text);
+  color: var(--xmr-node-text);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"] .mermaid svg .pele-node:not(:has(rect, circle, ellipse, path, polygon)) :is(.pele-label, text, tspan, span, p) {
+  fill: var(--xmr-canvas-text, var(--xmr-edge-label-text)) !important;
+  color: var(--xmr-canvas-text, var(--xmr-edge-label-text)) !important;
+  font-weight: 500;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"][data-xmr-preset="signal-dark"] .mermaid svg {
+  .mindmap-edges path:not([style*="stroke"]),
+  path.edge:not([style*="stroke"]) {
+    stroke: #5E6A85;
+  }
+
+  .mindmap-node:is(.section-0, .section-4) :is(.node-bkg, rect, circle) {
+    fill: #0D222B;
+    stroke: #22D3EE;
+  }
+  .mindmap-node:is(.section-0, .section-4) :is(.node-line-0, .node-line-4, [class*="node-line-"]) {
+    stroke: #22D3EE;
+  }
+
+  .mindmap-node:is(.section-1, .section-5) :is(.node-bkg, rect, circle) {
+    fill: #101E38;
+    stroke: #3B82F6;
+  }
+  .mindmap-node:is(.section-1, .section-5) :is(.node-line-1, .node-line-5, [class*="node-line-"]) {
+    stroke: #3B82F6;
+  }
+
+  .mindmap-node:is(.section-2, .section-6) :is(.node-bkg, rect, circle) {
+    fill: #1D1733;
+    stroke: #A78BFA;
+  }
+  .mindmap-node:is(.section-2, .section-6) :is(.node-line-2, .node-line-6, [class*="node-line-"]) {
+    stroke: #A78BFA;
+  }
+
+  .mindmap-node:is(.section-3, .section-7) :is(.node-bkg, rect, circle) {
+    fill: #0E261F;
+    stroke: #34D399;
+  }
+  .mindmap-node:is(.section-3, .section-7) :is(.node-line-3, .node-line-7, [class*="node-line-"]) {
+    stroke: #34D399;
+  }
+}
+
+/* High Contrast Mindmap: force solid fills overriding .node-no-border + lock high-contrast text */
+body .xmr-theme-enabled[data-xmr-diagram-type="mindmap"][data-xmr-preset="high-contrast"] .mermaid svg {
+  .mindmap-node.section-root :is(.node-bkg, rect, circle) {
+    fill: #FF821C !important;
+    stroke: #C2410C !important;
+  }
+  .mindmap-node.section-root :is(text, tspan, span, p, div) {
+    fill: #0A0A0A !important;
+    color: #0A0A0A !important;
+    font-weight: 700;
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="mindmap"][data-xmr-preset="high-contrast"] .mermaid svg {
+  .mindmap-edges path:not([style*="stroke"]),
+  path.edge:not([style*="stroke"]) {
+    stroke: #18181B;
+    stroke-width: 1.75px;
+  }
+  .pele-node:has(rect, circle, ellipse, path, polygon) :is(rect, circle, ellipse, path, polygon) {
+    fill: #3E3E42 !important;
+    fill-opacity: 1 !important;
+    stroke: #18181B !important;
+  }
+  .pele-node:has(circle) :is(circle) {
+    fill: #18181B !important;
+    stroke: #FF821C !important;
+    stroke-width: 2px;
+  }
+  .pele-node:has(rect, circle, ellipse, path, polygon) :is(.pele-label, text, tspan, span, p) {
+    fill: #FFFFFF !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+  }
+  .mindmap-node:not(.section-root) :is(.node-bkg, rect, circle) {
+    fill: #3E3E42 !important;
+    stroke: #18181B !important;
+  }
+  .mindmap-node:is(.section-0, .section-4) :is(.node-bkg, rect, circle) {
+    fill: #134334 !important;
+    stroke: #10B981 !important;
+  }
+  .mindmap-node:is(.section-1, .section-5) :is(.node-bkg, rect, circle) {
+    fill: #3E3E42 !important;
+    stroke: #18181B !important;
+  }
+  .mindmap-node:is(.section-2, .section-6) :is(.node-bkg, rect, circle) {
+    fill: #1E293B !important;
+    stroke: #0F172A !important;
+  }
+  .mindmap-node:is(.section-3, .section-7) :is(.node-bkg, rect, circle) {
+    fill: #27272A !important;
+    stroke: #FF821C !important;
+  }
+  .mindmap-node:not(.section-root) :is(text, tspan, span, p, div) {
+    fill: #FFFFFF !important;
+    color: #FFFFFF !important;
+  }
+  .mindmap-node [class*="node-line-"] {
+    stroke: #18181B !important;
+  }
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="mindmap"][data-xmr-preset="high-contrast"] .mermaid svg {
+  .mindmap-edges path:not([style*="stroke"]),
+  path.edge:not([style*="stroke"]) {
+    stroke: #A1A1AA;
+    stroke-width: 1.75px;
+  }
+  .pele-node:has(rect, circle, ellipse, path, polygon) :is(rect, circle, ellipse, path, polygon) {
+    fill: #27272B !important;
+    fill-opacity: 1 !important;
+    stroke: #71717A !important;
+  }
+  .pele-node:has(circle) :is(circle) {
+    fill: #0A0A0A !important;
+    stroke: #FF821C !important;
+    stroke-width: 2px;
+  }
+  .pele-node:has(rect, circle, ellipse, path, polygon) :is(.pele-label, text, tspan, span, p) {
+    fill: #FAF9F5 !important;
+    color: #FAF9F5 !important;
+    font-weight: 600;
+  }
+  .mindmap-node:not(.section-root) :is(.node-bkg, rect, circle) {
+    fill: #27272B !important;
+    stroke: #52525B !important;
+  }
+  .mindmap-node:is(.section-0, .section-4) :is(.node-bkg, rect, circle) {
+    fill: #0F382B !important;
+    stroke: #34D399 !important;
+  }
+  .mindmap-node:is(.section-1, .section-5) :is(.node-bkg, rect, circle) {
+    fill: #27272B !important;
+    stroke: #FB923C !important;
+  }
+  .mindmap-node:is(.section-2, .section-6) :is(.node-bkg, rect, circle) {
+    fill: #1C2536 !important;
+    stroke: #60A5FA !important;
+  }
+  .mindmap-node:is(.section-3, .section-7) :is(.node-bkg, rect, circle) {
+    fill: #2D231B !important;
+    stroke: #FBBF24 !important;
+  }
+  .mindmap-node:not(.section-root) :is(text, tspan, span, p, div) {
+    fill: #FAF9F5 !important;
+    color: #FAF9F5 !important;
+  }
+  .mindmap-node [class*="node-line-"] {
+    stroke: #71717A !important;
+  }
+}
+
+/* 5. Gantt Chart */
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .titleText {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-canvas-text, var(--xmr-edge-label-text));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .section0,
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .section2 {
+  fill: var(--xmr-cluster-bg);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .section1,
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .section3 {
+  fill: color-mix(in srgb, var(--xmr-canvas-bg) 82%, var(--xmr-node-bg));
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .sectionTitle {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-canvas-text, var(--xmr-edge-label-text));
+  font-weight: 600;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .grid .tick text {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-cluster-label);
+  opacity: 0.85;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .grid .tick line {
+  stroke: color-mix(in srgb, var(--xmr-cluster-border) 68%, var(--xmr-canvas-border));
+  stroke-dasharray: 2 3;
+  stroke-width: 1px;
+  opacity: 0.65;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .grid path {
+  stroke: color-mix(in srgb, var(--xmr-cluster-border) 75%, var(--xmr-canvas-border));
+  stroke-dasharray: none;
+  opacity: 0.9;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg :is(rect.task, rect[class*="done"], rect[class*="active"], rect[class*="crit" i]) {
+  rx: 4px;
+  ry: 4px;
+  stroke-width: 1.25px;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg rect.task:not([class*="done"]):not([class*="active"]):not([class*="crit" i]) {
+  fill: var(--xmr-node-bg);
+  stroke: var(--xmr-node-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg rect[class*="done"] {
+  fill: var(--xmr-accent-primary-bg);
+  stroke: var(--xmr-accent-primary-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg rect[class*="active"] {
+  fill: var(--xmr-accent-focus-bg);
+  stroke: var(--xmr-accent-focus-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg rect[class*="crit" i] {
+  fill: var(--xmr-accent-decision-bg);
+  stroke: var(--xmr-accent-decision-border);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .taskText {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-node-text);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .taskTextOutsideRight,
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg .taskTextOutsideLeft {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-canvas-text, var(--xmr-edge-label-text));
+  paint-order: stroke fill;
+  stroke: var(--xmr-canvas-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  font-weight: 500;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg :is(line.today, .today line) {
+  stroke: var(--xmr-accent-decision-border);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.8px;
+}
+
+/* 6. Pie Chart */
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg .pieTitleText,
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg .legend text {
+  font-family: var(--xmr-font-family, inherit);
+  fill: var(--xmr-canvas-text, var(--xmr-edge-label-text));
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg :is(circle.pieOuterCircle, path.pieOuterCircle) {
+  stroke: color-mix(in srgb, var(--xmr-cluster-border) 65%, var(--xmr-canvas-border));
+  stroke-width: 1.5px;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg path.pieCircle {
+  stroke: var(--xmr-canvas-bg);
+  stroke-width: 2px;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg path.pieCircle:hover {
+  opacity: 0.88;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg .slice {
+  font-family: var(--xmr-font-family, inherit);
+  font-weight: 600;
+}
+
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"] .mermaid svg {
+  /* Mermaid forces black on status labels, including those outside the bar. */
+  .taskText[class*="done"]:not(.taskTextOutsideRight):not(.taskTextOutsideLeft) { fill: var(--xmr-accent-primary-text) !important; }
+  .taskText[class*="active"]:not(.taskTextOutsideRight):not(.taskTextOutsideLeft) { fill: var(--xmr-accent-focus-text) !important; }
+  .taskText[class*="crit" i]:not(.taskTextOutsideRight):not(.taskTextOutsideLeft) { fill: var(--xmr-accent-decision-text) !important; }
+  .taskText:is(.taskTextOutsideRight, .taskTextOutsideLeft),
+  .taskTextOutsideRight,
+  .taskTextOutsideLeft { fill: var(--xmr-canvas-text, var(--xmr-edge-label-text)) !important; }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"][data-xmr-preset="signal-dark"] .mermaid svg {
+  .section0, .section2 { fill: #11141C; }
+  .section1, .section3 { fill: #0B0D12; }
+  .grid .tick line, .grid path { stroke: #2C3242; opacity: 0.9; }
+  rect.task:not([class*="done"]):not([class*="active"]):not([class*="crit" i]) {
+    fill: #1A2030;
+    stroke: #475569;
+  }
+  rect[class*="done"] { fill: #0E2933; stroke: #22D3EE; }
+  rect[class*="active"] { fill: #11244A; stroke: #3B82F6; }
+  rect[class*="crit" i] { fill: #331922; stroke: #F43F5E; }
+  .taskText[class*="crit" i]:not(.taskTextOutsideRight):not(.taskTextOutsideLeft) { fill: #FFE4E6 !important; }
+  :is(line.today, .today line) { stroke: #F59E0B; }
+  :is(rect.milestone, polygon.milestone) { fill: #22D3EE; stroke: #CFFAFE; }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gantt"][data-xmr-preset="high-contrast"] .mermaid svg {
+  rect[class*="done"] { fill: #134334; stroke: #10B981; }
+  rect[class*="active"] { fill: #0A0A0A; stroke: #FF821C; stroke-width: 1.5px; }
+  .taskText[class*="active"]:not(.taskTextOutsideRight):not(.taskTextOutsideLeft) { fill: #FFFFFF !important; }
+  rect[class*="crit" i] { fill: #FF821C; stroke: #C2410C; }
+  .taskText[class*="crit" i]:not(.taskTextOutsideRight):not(.taskTextOutsideLeft) { fill: #0A0A0A !important; }
+}
+
+/* Keep native category colors. Outline percentages against mixed slice fills. */
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg {
+  .pieTitleText,
+  .legend text {
+    fill: var(--xmr-canvas-text, var(--xmr-edge-label-text)) !important;
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="pie"]:not([data-xmr-preset="signal-dark"]) .mermaid svg .slice {
+  paint-order: stroke fill;
+  stroke: rgba(255, 255, 255, 0.92) !important;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  fill: #18181B !important;
+  font-weight: 700;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="pie"] .mermaid svg,
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"][data-xmr-preset="signal-dark"] .mermaid svg {
+  path.pieCircle,
+  .legend rect {
+    filter: brightness(0.76) saturate(0.92);
+  }
+
+  .slice {
+    paint-order: stroke fill;
+    stroke: rgba(10, 12, 18, 0.88) !important;
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+    fill: #FFFFFF !important;
+    font-weight: 700;
+  }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="pie"][data-xmr-preset="signal-dark"] .mermaid svg {
+  :is(circle.pieOuterCircle, path.pieOuterCircle) { stroke: #3B4254; }
+  .legend rect { stroke: rgba(226, 232, 240, 0.24); stroke-width: 1px; }
+}
+
+body .xmr-theme-enabled:is([data-xmr-diagram-type="gitGraph"], [data-xmr-diagram-type="journey"],
+  [data-xmr-diagram-type="timeline"], [data-xmr-diagram-type="quadrant"]) .mermaid svg text {
+  font-family: var(--xmr-font-family, inherit);
+}
+
+/* Keep broad canvas-text fallback scoped to Legacy Mermaid so Pele's pill & node contrast stays intact */
+body .xmr-theme-enabled:is([data-xmr-diagram-type="gitGraph"], [data-xmr-diagram-type="journey"],
+  [data-xmr-diagram-type="timeline"], [data-xmr-diagram-type="quadrant"]) .mermaid svg:not(.pele):not([class*="pele-"]) text {
+  fill: var(--xmr-canvas-text, var(--xmr-edge-label-text));
+}
+
+body .xmr-theme-enabled:is([data-xmr-diagram-type="journey"], [data-xmr-diagram-type="timeline"]) .mermaid svg .pele-node:has(rect, circle, ellipse, path, polygon) :is(.pele-label, text, tspan, span, p) {
+  fill: var(--xmr-node-text);
+  color: var(--xmr-node-text);
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gitGraph"] .mermaid svg {
+  .commit-label-bkg {
+    fill: var(--xmr-edge-label-bg) !important;
+    stroke: var(--xmr-cluster-border) !important;
+    stroke-width: 1px;
+    opacity: 0.96 !important;
+  }
+  .commit-label { fill: var(--xmr-edge-label-text) !important; }
+  .tag-label-bkg {
+    fill: var(--xmr-accent-primary-bg) !important;
+    stroke: var(--xmr-accent-primary-border) !important;
+    stroke-width: 1.1px;
+    opacity: 1 !important;
+  }
+  .tag-label {
+    fill: var(--xmr-accent-primary-text) !important;
+    font-weight: 600;
+  }
+  .tag-hole { fill: var(--xmr-canvas-bg) !important; }
+  .branchLabelBkg {
+    fill: var(--xmr-node-bg) !important;
+    stroke: var(--xmr-node-border) !important;
+    stroke-width: 1.2px;
+    opacity: 1 !important;
+  }
+  .branchLabel :is(text, tspan, span, p),
+  [class*="branch-label"],
+  [class*="branch-label"] :is(text, tspan, span, p) {
+    fill: var(--xmr-node-text) !important;
+    color: var(--xmr-node-text) !important;
+    font-weight: 600;
+  }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="gitGraph"][data-xmr-preset="signal-dark"] .mermaid svg {
+  .branch { stroke: #2D3548; }
+  .branchLabelBkg { fill: #141926 !important; stroke: #3B465E !important; }
+  .commit-label-bkg { fill: #141926 !important; stroke: #2E364A !important; }
+  .tag-label-bkg { fill: #0E2933 !important; stroke: #22D3EE !important; }
+  .tag-label { fill: #CFFAFE !important; }
+  .arrow.arrow0 { stroke: #38BDF8; }
+  .commit0 { fill: #38BDF8; stroke: #0D0E12; }
+  .arrow.arrow1 { stroke: #A78BFA; }
+  .commit1 { fill: #A78BFA; stroke: #0D0E12; }
+  .arrow.arrow2 { stroke: #34D399; }
+  .commit2 { fill: #34D399; stroke: #0D0E12; }
+  .arrow.arrow3 { stroke: #FBBF24; }
+  .commit3 { fill: #FBBF24; stroke: #0D0E12; }
+  .commit-merge { fill: #0D0E12; stroke-width: 2.5px; }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"] .mermaid,
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"] .mermaid .pele,
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"] .mermaid svg {
+  --pele-line: var(--xmr-cluster-label) !important;
+  --pele-border: color-mix(in srgb, var(--xmr-cluster-label) 62%, var(--xmr-canvas-bg)) !important;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"][data-xmr-preset="signal-dark"] .mermaid,
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"][data-xmr-preset="signal-dark"] .mermaid .pele,
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"][data-xmr-preset="signal-dark"] .mermaid svg {
+  --pele-line: #94A3B8 !important;
+  --pele-border: #4B5568 !important;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"] .mermaid svg {
+  rect.journey-section {
+    fill: var(--xmr-accent-primary-bg);
+    stroke: var(--xmr-accent-primary-border);
+    stroke-width: 1px;
+  }
+  text.journey-section,
+  .journey-section :is(div, span, p),
+  div.journey-section {
+    fill: var(--xmr-accent-primary-text);
+    color: var(--xmr-accent-primary-text);
+  }
+  rect.task { fill: var(--xmr-node-bg); stroke: var(--xmr-node-border); }
+  text.task,
+  .task :is(div, span, p),
+  div.task {
+    fill: var(--xmr-node-text);
+    color: var(--xmr-node-text);
+  }
+  marker:is(#arrowhead, [id$="-arrowhead"]) path {
+    fill: var(--xmr-edge-color) !important;
+    stroke: var(--xmr-edge-color) !important;
+  }
+  line.task-line,
+  line[stroke-dasharray],
+  path[stroke-dasharray] {
+    stroke: var(--xmr-cluster-label) !important;
+    stroke-width: 1.5px !important;
+    stroke-opacity: 0.78 !important;
+  }
+  line:not(.task-line):not([stroke-dasharray]) {
+    stroke: color-mix(in srgb, var(--xmr-cluster-label) 42%, var(--xmr-canvas-bg)) !important;
+    stroke-width: 1.2px !important;
+  }
+  path[fill="none"]:not([stroke-dasharray]),
+  polyline {
+    stroke: var(--xmr-cluster-label) !important;
+    stroke-width: 1.9px !important;
+    stroke-opacity: 1 !important;
+  }
+  .pele-node circle:not([style*="fill"]) {
+    stroke: color-mix(in srgb, var(--xmr-node-text) 58%, var(--xmr-node-bg)) !important;
+    stroke-width: 1.3px;
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="journey"][data-xmr-preset="high-contrast"] .mermaid svg {
+  line,
+  line.task-line,
+  line[stroke-dasharray],
+  path[stroke-dasharray] {
+    stroke: #3F3F46 !important;
+    stroke-width: 1.5px !important;
+    stroke-opacity: 1 !important;
+  }
+  line:not(.task-line):not([stroke-dasharray]) {
+    stroke: #18181B !important;
+    stroke-width: 2.2px !important;
+  }
+  path[fill="none"]:not([stroke-dasharray]),
+  polyline {
+    stroke: #18181B !important;
+    stroke-width: 2px !important;
+  }
+  marker:is(#arrowhead, [id$="-arrowhead"]) path {
+    fill: #18181B !important;
+    stroke: #18181B !important;
+  }
+  .face,
+  .mouth {
+    stroke: #18181B !important;
+  }
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="journey"][data-xmr-preset="high-contrast"] .mermaid svg {
+  line,
+  line.task-line,
+  line[stroke-dasharray],
+  path[stroke-dasharray] {
+    stroke: #A1A1AA !important;
+    stroke-width: 1.5px !important;
+    stroke-opacity: 1 !important;
+  }
+  line:not(.task-line):not([stroke-dasharray]) {
+    stroke: #E4E4E7 !important;
+    stroke-width: 2.2px !important;
+  }
+  path[fill="none"]:not([stroke-dasharray]),
+  polyline {
+    stroke: #E4E4E7 !important;
+    stroke-width: 2px !important;
+  }
+  marker:is(#arrowhead, [id$="-arrowhead"]) path {
+    fill: #E4E4E7 !important;
+    stroke: #E4E4E7 !important;
+  }
+  circle.face {
+    stroke: #E4E4E7 !important;
+    stroke-width: 1.5px;
+  }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="journey"][data-xmr-preset="signal-dark"] .mermaid svg {
+  rect.task { fill: #131722; stroke: #3B465E; }
+  path:not([fill]),
+  path[fill="none"]:not([stroke-dasharray]),
+  polyline {
+    stroke: #94A3B8 !important;
+    stroke-width: 1.8px !important;
+  }
+  line.task-line,
+  line[stroke-dasharray],
+  path[stroke-dasharray] {
+    stroke: #7E8CA8 !important;
+    stroke-width: 1.5px !important;
+    stroke-opacity: 0.85 !important;
+  }
+  line:not(.task-line):not([stroke-dasharray]) {
+    stroke: #364056 !important;
+    stroke-width: 1.2px !important;
+  }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="timeline"] .mermaid svg {
+  > text,
+  .title text {
+    fill: var(--xmr-canvas-text, var(--xmr-edge-label-text)) !important;
+    font-weight: 700;
+  }
+  .pele-node:has(rect, circle, ellipse, path, polygon) :is(rect, circle, ellipse, path, polygon) {
+    fill-opacity: 1 !important;
+  }
+  .pele-node:has([fill-opacity], [style*="fill-opacity"]) :is(rect, circle, ellipse, path, polygon) {
+    fill: var(--xmr-pele-surface, var(--xmr-node-bg)) !important;
+    fill-opacity: 1 !important;
+    stroke: var(--xmr-pele-border, var(--xmr-node-border)) !important;
+  }
+  .pele-node:has([fill-opacity], [style*="fill-opacity"]) :is(.pele-label, text, tspan, span, p) {
+    fill: var(--xmr-canvas-text, var(--xmr-edge-label-text)) !important;
+    color: var(--xmr-canvas-text, var(--xmr-edge-label-text)) !important;
+  }
+  :is(.timeline-node, .taskWrapper, .eventWrapper) .node-bkg {
+    fill: var(--xmr-node-bg) !important;
+    stroke: var(--xmr-node-border);
+    stroke-width: 1px;
+  }
+  :is(.timeline-node, .taskWrapper, .eventWrapper) :is(text, tspan, span, p, div) {
+    fill: var(--xmr-node-text) !important;
+    color: var(--xmr-node-text) !important;
+  }
+  :is(.timeline-node.section--1, .section--1) .node-bkg {
+    fill: var(--xmr-accent-primary-bg) !important;
+    stroke: var(--xmr-accent-primary-border);
+  }
+  :is(.timeline-node.section--1, .section--1) :is(text, tspan, span, p, div) {
+    fill: var(--xmr-accent-primary-text) !important;
+    color: var(--xmr-accent-primary-text) !important;
+  }
+  marker:is(#arrowhead, [id$="-arrowhead"]) path {
+    fill: var(--xmr-edge-color);
+    stroke: var(--xmr-edge-color);
+  }
+  .lineWrapper line,
+  .task-line,
+  .eventWrapper line,
+  .taskWrapper line {
+    stroke: var(--xmr-edge-color);
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="timeline"][data-xmr-preset="high-contrast"] .mermaid svg .pele-node:has([fill-opacity], [style*="fill-opacity"]) :is(rect, circle, ellipse, path, polygon) {
+  stroke: #716B5D !important;
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="timeline"][data-xmr-preset="signal-dark"] .mermaid svg {
+  :is(.timeline-node, .taskWrapper, .eventWrapper) .node-bkg {
+    fill: #131722 !important;
+    stroke: #3B465E;
+  }
+  :is(.taskWrapper .timeline-node, .timeline-node.section--1, .section--1) .node-bkg {
+    fill: #0E2933 !important;
+    stroke: #22D3EE;
+  }
+  :is(.taskWrapper .timeline-node, .timeline-node.section--1, .section--1) :is(text, tspan, span, p, div) {
+    fill: #CFFAFE !important;
+    color: #CFFAFE !important;
+  }
+  [class*="node-line-"] { stroke: #38BDF8; }
+  .lineWrapper line,
+  .task-line,
+  .eventWrapper line,
+  .taskWrapper line {
+    stroke: #64748B;
+  }
+  marker:is(#arrowhead, [id$="-arrowhead"]) path {
+    fill: #64748B;
+    stroke: #64748B;
+  }
+}
+
+/* Mermaid 11 emits ordered sibling groups instead of numbered classes. */
+body .xmr-theme-enabled[data-xmr-diagram-type="quadrant"] .mermaid svg {
+  rect.background { fill: transparent !important; }
+  .quadrant-0 rect, .quadrants > .quadrant:nth-child(1) rect { --xmr-tint: var(--xmr-accent-primary-border); }
+  .quadrant-1 rect, .quadrants > .quadrant:nth-child(2) rect { --xmr-tint: var(--xmr-accent-focus-border); }
+  .quadrant-2 rect, .quadrants > .quadrant:nth-child(3) rect { --xmr-tint: var(--xmr-node-border); }
+  .quadrant-3 rect, .quadrants > .quadrant:nth-child(4) rect { --xmr-tint: var(--xmr-accent-decision-border); }
+  :is(.quadrant, .quadrant-0, .quadrant-1, .quadrant-2, .quadrant-3) rect {
+    fill: color-mix(in srgb, var(--xmr-tint, var(--xmr-node-border)) 14%, var(--xmr-canvas-bg)) !important;
+  }
+  .border line, .axis line { stroke: var(--xmr-cluster-border) !important; }
+  .title text, .labels text, .quadrant text, .data-point text {
+    fill: var(--xmr-canvas-text, var(--xmr-edge-label-text)) !important;
+  }
+  .data-point circle { fill: var(--xmr-accent-primary-border) !important; stroke: var(--xmr-canvas-bg) !important; stroke-width: 1.5px; }
+}
+
+body .xmr-theme-enabled[data-xmr-diagram-type="quadrant"][data-xmr-preset="signal-dark"] .mermaid svg {
+  :is(.quadrant-0, .quadrants > .quadrant:nth-child(1)) rect { fill: #10242C !important; }
+  :is(.quadrant-1, .quadrants > .quadrant:nth-child(2)) rect { fill: #121D36 !important; }
+  :is(.quadrant-2, .quadrants > .quadrant:nth-child(3)) rect { fill: #161922 !important; }
+  :is(.quadrant-3, .quadrants > .quadrant:nth-child(4)) rect { fill: #1E1833 !important; }
+  .border line, .axis line {
+    stroke: #475569 !important;
+    stroke-width: 1.4px;
+  }
+  .title text, .data-point text {
+    fill: #F8FAFC !important;
+    font-weight: 600;
+  }
+  .quadrant text, .labels text {
+    fill: #CBD5E1 !important;
+  }
+  .data-point circle {
+    fill: #22D3EE !important;
+    stroke: #0D0E12 !important;
+    stroke-width: 1.8px;
+  }
+}
+
+/* Per-Theme Multi-Diagram Polish (Whiteboard Flow, Sticky Note, High Contrast) */
+
+/* Whiteboard Flow Light: crisper #CBD5E1 borders & visible even ER striping / pending Gantt tasks */
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-preset="whiteboard-flow"] .mermaid svg {
+  :is(g.classGroup rect, .node .label-container path):not([style*="fill"]),
+  g.classGroup line,
+  .divider path {
+    stroke: #CBD5E1;
+  }
+
+  :is(rect.er.entityBox, .node.er rect, .outer-path path, rect.er.attributeBoxOdd, path.row-rect-odd, .row-rect-odd path, rect.er.attributeBoxEven, path.row-rect-even, .row-rect-even path):not([style*="fill"]) {
+    stroke: #CBD5E1;
+  }
+
+  :is(rect.er.attributeBoxEven, path.row-rect-even, .row-rect-even path):not([style*="fill"]) {
+    fill: #F1F5F9;
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="gantt"][data-xmr-preset="whiteboard-flow"] .mermaid svg rect.task:not([class*="done"]):not([class*="active"]):not([class*="crit" i]) {
+  fill: #F1F5F9;
+  stroke: #CBD5E1;
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="journey"][data-xmr-preset="whiteboard-flow"] .mermaid svg rect.task,
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="timeline"][data-xmr-preset="whiteboard-flow"] .mermaid svg .timeline-node .node-bkg,
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="gitGraph"][data-xmr-preset="whiteboard-flow"] .mermaid svg .branchLabelBkg {
+  stroke: #CBD5E1;
+}
+
+/* Whiteboard Flow Dark: clear zebra striping for ER attribute rows */
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="er"][data-xmr-preset="whiteboard-flow"] .mermaid svg :is(rect.er.attributeBoxEven, path.row-rect-even, .row-rect-even path):not([style*="fill"]) {
+  fill: #1E293B;
+}
+
+/* Sticky Note Light: crisp warm card dividers, ER zebra striping, sky-blue mindmap branch & coral-pink crit bars */
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="class"][data-xmr-preset="sticky-note"] .mermaid svg {
+  g.classGroup line,
+  .divider path {
+    stroke: #D8C36A;
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="er"][data-xmr-preset="sticky-note"] .mermaid svg {
+  :is(rect.er.entityBox, .node.er rect, .outer-path path, rect.er.attributeBoxOdd, path.row-rect-odd, .row-rect-odd path, rect.er.attributeBoxEven, path.row-rect-even, .row-rect-even path):not([style*="fill"]) {
+    stroke: #DFC971;
+  }
+  :is(rect.er.attributeBoxOdd, path.row-rect-odd, .row-rect-odd path):not([style*="fill"]) {
+    fill: #FEF7D6;
+  }
+  :is(rect.er.attributeBoxEven, path.row-rect-even, .row-rect-even path):not([style*="fill"]) {
+    fill: #FFFDF2;
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="mindmap"][data-xmr-preset="sticky-note"] .mermaid svg .mindmap-node:is(.section-1, .section-5) :is(.node-bkg, rect, circle) {
+  fill: #DCEBFB;
+  stroke: #3B82F6;
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="gantt"][data-xmr-preset="sticky-note"] .mermaid svg {
+  rect[class*="crit" i] {
+    fill: #FCE7F3;
+    stroke: #DB2777;
+  }
+  .taskText[class*="crit" i]:not(.taskTextOutsideRight):not(.taskTextOutsideLeft) {
+    fill: #831843 !important;
+  }
+}
+
+/* Sticky Note Dark: distinct ER zebra rows, sky-blue mindmap branch & readable crit bars */
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="er"][data-xmr-preset="sticky-note"] .mermaid svg {
+  :is(rect.er.attributeBoxOdd, path.row-rect-odd, .row-rect-odd path):not([style*="fill"]) {
+    fill: #2E2A19;
+  }
+  :is(rect.er.attributeBoxEven, path.row-rect-even, .row-rect-even path):not([style*="fill"]) {
+    fill: #232014;
+  }
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="mindmap"][data-xmr-preset="sticky-note"] .mermaid svg .mindmap-node:is(.section-1, .section-5) :is(.node-bkg, rect, circle) {
+  fill: #1B2838;
+  stroke: #60A5FA;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="gantt"][data-xmr-preset="sticky-note"] .mermaid svg {
+  rect[class*="crit" i] {
+    fill: #3F1B2B;
+    stroke: #F472B6;
+  }
+  .taskText[class*="crit" i]:not(.taskTextOutsideRight):not(.taskTextOutsideLeft) {
+    fill: #FCE7F3 !important;
+  }
+}
+
+/* High Contrast: class dividers on charcoal cards, Gantt alternating lanes & distinct Q4 quadrant */
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="class"][data-xmr-preset="high-contrast"] .mermaid svg {
+  g.classGroup line,
+  .divider path {
+    stroke: rgba(255, 255, 255, 0.24);
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="gantt"][data-xmr-preset="high-contrast"] .mermaid svg {
+  .section1, .section3 {
+    fill: #F3ECD8;
+  }
+}
+
+body:not(.theme-dark) .xmr-theme-enabled[data-xmr-diagram-type="quadrant"][data-xmr-preset="high-contrast"] .mermaid svg :is(.quadrant-3 rect, .quadrants > .quadrant:nth-child(4) rect) {
+  --xmr-tint: #0284C7;
+}
+
+body.theme-dark .xmr-theme-enabled[data-xmr-diagram-type="quadrant"][data-xmr-preset="high-contrast"] .mermaid svg :is(.quadrant-3 rect, .quadrants > .quadrant:nth-child(4) rect) {
+  --xmr-tint: #38BDF8;
+}
+}
+
 @media (prefers-reduced-motion: reduce) {
   body .xmr-canvas.is-animating,
   body .xmr-toolbar,
   body .xmr-selection-bar,
   body .xmr-selection-bar.is-gliding,
   body .xmr-inline-editor,
-  body .mermaid svg .pele-node,
-  body .mermaid svg .node,
-  body .mermaid svg .pele-edge,
-  body .mermaid svg .edgePath,
+  body .xmr-theme-enabled .mermaid svg :is(.pele-node, .node, .pele-edge, .edgePath, .pieCircle, .actor),
   body .xmr-motion-on .mermaid svg .xmr-flow-edge,
-  body .xmr-motion-on .mermaid svg .pele-edge path,
+  body .xmr-motion-on .mermaid svg .pele-edge :is(path, line),
   body .xmr-motion-on .mermaid svg .edgePaths path,
   body .xmr-motion-on .mermaid svg .edgePath path,
   body .xmr-motion-on .mermaid svg path.flowchart-link,
   body .xmr-motion-on .mermaid svg path[data-edge="true"],
   body .xmr-motion-on .mermaid svg.xmr-focus-active .xmr-edge-flowing {
-    transition-duration: 0.01ms;
-    animation-duration: 0.01ms;
+    /* Override even the most specific preset and hover states. */
+    transition-duration: 0.01ms !important;
+    animation: none !important;
   }
 }

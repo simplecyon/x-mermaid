@@ -26,6 +26,6 @@ export const TYPOGRAPHY_ATOMS: TypographyAtom[] = [
       'ui-monospace, "SFMono-Regular", Menlo, Monaco, "PingFang SC", monospace',
     nodeFontWeight: 500,
     clusterFontWeight: 600,
-    letterSpacing: "0em"
+    letterSpacing: "-0.025em"
   }
 ];

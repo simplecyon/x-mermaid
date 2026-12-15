@@ -1,9 +1,10 @@
+import { getDiagramCapabilities } from "../../core/capabilities.ts";
 import type { DiagramContext, DiagramPlugin, MotionMode } from "../../core/types.ts";
 import { getMessages } from "../../i18n/index.ts";
 import { createUiIcon } from "../../ui/icons.ts";
 
 const EDGE_SELECTORS =
-  ".pele-edge path, .edgePaths path, .edgePath path, path.flowchart-link, path[data-edge='true'], path[class*='edge-thickness'], path.transition, path.relation";
+  ".pele-edge path, .pele-edge line, .edgePaths path, .edgePath path, path.flowchart-link, path[data-edge='true'], path[class*='edge-thickness'], path.transition, path.relation, line.messageLine0, line.messageLine1, path.messageLine0, path.messageLine1, .pele-message path, .pele-message line";
 
 function getFlowEdgeElements(svgEl: SVGSVGElement): Element[] {
   return Array.from(svgEl.querySelectorAll(EDGE_SELECTORS)).filter(
@@ -11,7 +12,11 @@ function getFlowEdgeElements(svgEl: SVGSVGElement): Element[] {
       !el.closest("marker, defs") &&
       !el.classList.contains("arrowMarkerPath") &&
       !el.classList.contains("pele-marker") &&
-      !el.classList.contains("xmr-edge-hit-target")
+      !el.classList.contains("xmr-edge-hit-target") &&
+      !el.classList.contains("actor-line") &&
+      !el.classList.contains("pele-lifeline") &&
+      !el.classList.contains("loopLine") &&
+      el.getAttribute("data-xmr-seq") !== "lifeline"
   );
 }
 
@@ -22,6 +27,9 @@ interface MotionState {
 const STATE_KEY = "motion:state";
 
 export function resolveEffectiveMotionEnabled(ctx: DiagramContext): boolean {
+  if (!getDiagramCapabilities(ctx.diagramType).supportsFlowMotion) {
+    return false;
+  }
   if (ctx.motionOverride !== null) {
     return ctx.motionOverride !== "off";
   }
@@ -42,6 +50,12 @@ export class MotionPlugin implements DiagramPlugin {
 
   onTransform(ctx: DiagramContext): void {
     const state = this.ensureState(ctx);
+    if (!getDiagramCapabilities(ctx.diagramType).supportsFlowMotion) {
+      state.btnEl = null;
+      this.applyMotionUi(ctx, false);
+      return;
+    }
+
     const enabled = resolveEffectiveMotionEnabled(ctx);
     this.applyMotionUi(ctx, enabled);
 

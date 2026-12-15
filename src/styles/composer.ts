@@ -23,6 +23,172 @@ export interface CustomPresetsParseResult {
   error?: string;
 }
 
+export const AUTO_DARK_PRESET_ID = "signal-dark";
+
+export interface EffectivePresetInput {
+  defaultPresetId: string;
+  colorMode: ColorMode;
+  autoSignalDarkInDarkMode: boolean;
+  presetOverrideId?: string | null;
+}
+
+/**
+ * Resolve the active preset ID for a diagram:
+ * 1. Explicit per-diagram override (`presetOverrideId`)
+ * 2. `signal-dark` when Obsidian is in dark mode and `autoSignalDarkInDarkMode` is enabled
+ * 3. Global default preset (`defaultPresetId`)
+ */
+export function resolveEffectivePresetId(input: EffectivePresetInput): string {
+  if (input.presetOverrideId) {
+    return input.presetOverrideId;
+  }
+  if (input.colorMode === "dark" && input.autoSignalDarkInDarkMode) {
+    return AUTO_DARK_PRESET_ID;
+  }
+  return input.defaultPresetId;
+}
+
+export function parseHexColor(color: string): { r: number; g: number; b: number } | null {
+  const trimmed = color.trim();
+  const shortMatch = /^#([0-9a-fA-F]{3})$/.exec(trimmed);
+  if (shortMatch) {
+    const h = shortMatch[1];
+    return {
+      r: Number.parseInt(h[0] + h[0], 16),
+      g: Number.parseInt(h[1] + h[1], 16),
+      b: Number.parseInt(h[2] + h[2], 16)
+    };
+  }
+  const fullMatch = /^#([0-9a-fA-F]{6})$/.exec(trimmed);
+  if (fullMatch) {
+    const h = fullMatch[1];
+    return {
+      r: Number.parseInt(h.slice(0, 2), 16),
+      g: Number.parseInt(h.slice(2, 4), 16),
+      b: Number.parseInt(h.slice(4, 6), 16)
+    };
+  }
+  return null;
+}
+
+export function computeRelativeLuminance(hex: string): number | null {
+  const rgb = parseHexColor(hex);
+  if (!rgb) return null;
+  const toLinear = (c: number): number => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * toLinear(rgb.r) + 0.7152 * toLinear(rgb.g) + 0.0722 * toLinear(rgb.b);
+}
+
+/**
+ * Resolve readable text color for elements rendered directly on the canvas surface
+ * (titles, legends, edge labels, ER/Quadrant/Gantt outer labels) when node fills
+ * have inverted polarity compared to the canvas background (e.g. High Contrast Light).
+ */
+export function resolveCanvasTextColor(colors: PaletteColors): string {
+  const bgLum = computeRelativeLuminance(colors.canvasBg);
+  const nodeTextLum = computeRelativeLuminance(colors.nodeText);
+  if (bgLum === null || nodeTextLum === null) {
+    return colors.nodeText;
+  }
+
+  const lightOnLight = bgLum > 0.45 && nodeTextLum > 0.65;
+  const darkOnDark = bgLum < 0.2 && nodeTextLum < 0.2;
+  if (!lightOnLight && !darkOnDark) {
+    return colors.nodeText;
+  }
+
+  const labelLum = computeRelativeLuminance(colors.clusterLabel);
+  if (labelLum !== null) {
+    const okContrast = bgLum > 0.45 ? labelLum < 0.35 : labelLum > 0.5;
+    if (okContrast) return colors.clusterLabel;
+  }
+  return bgLum > 0.45 ? "#18181B" : "#F3F4F6";
+}
+
+/**
+ * Resolve Obsidian 1.15+ Pele CSS variables so `--pele-fg` always maintains readable contrast
+ * against `--pele-bg`, `--pele-surface`, and `--pele-surface-alt` across all presets & modes.
+ */
+export function resolvePeleVariables(style: ResolvedStyle): Record<string, string> {
+  const { colors, geometry, typography, presetId, mode } = style;
+  const canvasText = resolveCanvasTextColor(colors);
+  const canvasLum = computeRelativeLuminance(colors.canvasBg);
+  const nodeLum = computeRelativeLuminance(colors.nodeBg);
+
+  const isDarkCanvas = canvasLum !== null ? canvasLum < 0.2 : mode === "dark";
+  const isInvertedSurface =
+    canvasLum !== null &&
+    nodeLum !== null &&
+    ((canvasLum > 0.45 && nodeLum < 0.2) || (canvasLum < 0.2 && nodeLum > 0.45));
+
+  const peleMuted = presetId === "signal-dark" ? "#94A3B8" : colors.clusterLabel;
+  const peleLine = presetId === "signal-dark" ? "#64748B" : colors.edgeColor;
+  const peleSurface =
+    presetId === "signal-dark"
+      ? "#151924"
+      : isInvertedSurface
+        ? "#F4EFE2"
+        : colors.nodeBg;
+  const peleSurfaceAlt =
+    presetId === "signal-dark"
+      ? "#1C2232"
+      : isInvertedSurface
+        ? "#EAE2CE"
+        : presetId === "whiteboard-flow"
+          ? isDarkCanvas
+            ? "#1E293B"
+            : "#F1F5F9"
+          : presetId === "sticky-note"
+            ? isDarkCanvas
+              ? "#232014"
+              : "#FFFDF2"
+            : presetId === "high-contrast" && isDarkCanvas
+              ? "#1E1E22"
+              : isDarkCanvas
+                ? "#24221E"
+                : "#E8E5DC";
+  const peleBorder =
+    presetId === "signal-dark"
+      ? "#3B465E"
+      : isInvertedSurface
+        ? "#C8BFA8"
+        : presetId === "sticky-note" && !isDarkCanvas
+          ? "#C4AD54"
+          : presetId === "whiteboard-flow" && !isDarkCanvas
+            ? "#CBD5E1"
+            : colors.nodeBorder;
+
+  const series = isDarkCanvas
+    ? ["#38BDF8", "#FB923C", "#34D399", "#F472B6", "#A78BFA", "#FBBF24", "#2DD4BF", "#60A5FA"]
+    : ["#2563EB", "#EA580C", "#16A34A", "#DC2626", "#7C3AED", "#D97706", "#0D9488", "#0284C7"];
+
+  return {
+    "--pele-bg": colors.canvasBg,
+    "--pele-fg": canvasText,
+    "--pele-muted": peleMuted,
+    "--pele-line": peleLine,
+    "--pele-surface": peleSurface,
+    "--pele-surface-alt": peleSurfaceAlt,
+    "--pele-border": peleBorder,
+    "--pele-accent": colors.accentPrimaryBorder,
+    "--pele-font": typography.fontFamily,
+    "--pele-font-mono": 'ui-monospace, "SFMono-Regular", Menlo, Monaco, "PingFang SC", monospace',
+    "--pele-radius": `${geometry.nodeRadius}px`,
+    "--pele-fg-on-light": "#18181B",
+    "--pele-fg-on-dark": "#F8FAFC",
+    "--pele-series-1": series[0],
+    "--pele-series-2": series[1],
+    "--pele-series-3": series[2],
+    "--pele-series-4": series[3],
+    "--pele-series-5": series[4],
+    "--pele-series-6": series[5],
+    "--pele-series-7": series[6],
+    "--pele-series-8": series[7]
+  };
+}
+
 export function computeDashCycle(dasharray: string): number {
   const nums = dasharray
     .trim()
@@ -210,8 +376,11 @@ export class StyleRegistry {
 
   toCssVariables(style: ResolvedStyle): Record<string, string> {
     const { colors, geometry, canvas, typography, motion } = style;
+    const canvasText = resolveCanvasTextColor(colors);
+    const peleVars = resolvePeleVariables(style);
     return {
       "--xmr-canvas-bg": colors.canvasBg,
+      "--xmr-canvas-text": canvasText,
       "--xmr-canvas-border": canvas.showBorder ? colors.canvasBorder : "transparent",
       "--xmr-canvas-pattern-color": colors.canvasPatternColor,
       "--xmr-canvas-pattern-size": `${canvas.patternSize}px`,
@@ -249,17 +418,14 @@ export class StyleRegistry {
       "--xmr-motion-cycle": String(computeDashCycle(motion.dasharray)),
       "--xmr-motion-speed": `${motion.speedSeconds}s`,
       "--xmr-motion-opacity": String(motion.opacity),
-      // Native Obsidian 1.15+ Pele CSS variables
-      "--pele-bg": colors.canvasBg,
-      "--pele-fg": colors.nodeText,
-      "--pele-muted": colors.clusterLabel,
-      "--pele-line": colors.edgeColor,
-      "--pele-surface": colors.nodeBg,
-      "--pele-surface-alt": colors.clusterBg,
-      "--pele-border": colors.nodeBorder,
-      "--pele-accent": colors.accentPrimaryBorder,
-      "--pele-font": typography.fontFamily,
-      "--pele-radius": `${geometry.nodeRadius}px`
+      "--xmr-pele-bg": peleVars["--pele-bg"],
+      "--xmr-pele-fg": peleVars["--pele-fg"],
+      "--xmr-pele-muted": peleVars["--pele-muted"],
+      "--xmr-pele-line": peleVars["--pele-line"],
+      "--xmr-pele-surface": peleVars["--pele-surface"],
+      "--xmr-pele-surface-alt": peleVars["--pele-surface-alt"],
+      "--xmr-pele-border": peleVars["--pele-border"],
+      ...peleVars
     };
   }
 

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { DEFAULT_SETTINGS } from "../src/settings/types.ts";
 import {
   computeDashCycle,
   parseCustomPresetsJson,
+  resolveEffectivePresetId,
   StyleRegistry
 } from "../src/styles/composer.ts";
 
@@ -131,4 +133,55 @@ test("StyleRegistry provides Editorial Warm plus four reference-driven themes an
   assert.equal(signalDark.colors.canvasBg, "#0D0E12");
   assert.equal(signalLight.canvas.pattern, "dots");
   assert.equal(signalLight.geometry.nodeRadius, 0);
+});
+
+test("resolveEffectivePresetId switches to Signal Dark in dark mode when enabled and honors per-diagram overrides", () => {
+  assert.equal(DEFAULT_SETTINGS.autoSignalDarkInDarkMode, true);
+
+  assert.equal(
+    resolveEffectivePresetId({
+      defaultPresetId: "editorial-warm",
+      colorMode: "light",
+      autoSignalDarkInDarkMode: true
+    }),
+    "editorial-warm"
+  );
+
+  assert.equal(
+    resolveEffectivePresetId({
+      defaultPresetId: "editorial-warm",
+      colorMode: "dark",
+      autoSignalDarkInDarkMode: true
+    }),
+    "signal-dark"
+  );
+
+  assert.equal(
+    resolveEffectivePresetId({
+      defaultPresetId: "whiteboard-flow",
+      colorMode: "dark",
+      autoSignalDarkInDarkMode: false
+    }),
+    "whiteboard-flow"
+  );
+
+  assert.equal(
+    resolveEffectivePresetId({
+      defaultPresetId: "editorial-warm",
+      colorMode: "dark",
+      autoSignalDarkInDarkMode: true,
+      presetOverrideId: "high-contrast"
+    }),
+    "high-contrast"
+  );
+
+  assert.equal(
+    resolveEffectivePresetId({
+      defaultPresetId: "editorial-warm",
+      colorMode: "light",
+      autoSignalDarkInDarkMode: true,
+      presetOverrideId: "sticky-note"
+    }),
+    "sticky-note"
+  );
 });

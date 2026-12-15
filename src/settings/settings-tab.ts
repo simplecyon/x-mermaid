@@ -107,6 +107,15 @@ export class XMermaidSettingTab extends PluginSettingTab {
             }
           },
           {
+            name: t.autoSignalDarkName,
+            desc: t.autoSignalDarkDesc,
+            control: {
+              type: "toggle",
+              key: "autoSignalDarkInDarkMode",
+              defaultValue: DEFAULT_SETTINGS.autoSignalDarkInDarkMode
+            }
+          },
+          {
             name: t.mixAtomsName,
             desc: t.mixAtomsDesc,
             control: {
@@ -304,6 +313,8 @@ export class XMermaidSettingTab extends PluginSettingTab {
         return s.uiLanguage;
       case "presetId":
         return s.presetId;
+      case "autoSignalDarkInDarkMode":
+        return s.autoSignalDarkInDarkMode;
       case "enableAtomOverrides":
         return s.enableAtomOverrides;
       case "customPresetsJson":
@@ -362,6 +373,11 @@ export class XMermaidSettingTab extends PluginSettingTab {
           await this.host.saveSettings();
           this.host.refreshAllDiagrams();
         }
+        break;
+      case "autoSignalDarkInDarkMode":
+        s.autoSignalDarkInDarkMode = Boolean(value);
+        await this.host.saveSettings();
+        this.host.refreshAllDiagrams();
         break;
       case "enableAtomOverrides":
         s.enableAtomOverrides = Boolean(value);
@@ -493,6 +509,18 @@ export class XMermaidSettingTab extends PluginSettingTab {
         dropdown.setValue(this.host.settings.presetId);
         dropdown.onChange(async (value) => {
           this.host.settings.presetId = value;
+          await this.host.saveSettings();
+          this.host.refreshAllDiagrams();
+        });
+      });
+
+    new Setting(containerEl)
+      .setName(t.autoSignalDarkName)
+      .setDesc(t.autoSignalDarkDesc)
+      .addToggle((toggle) => {
+        toggle.setValue(this.host.settings.autoSignalDarkInDarkMode);
+        toggle.onChange(async (value) => {
+          this.host.settings.autoSignalDarkInDarkMode = value;
           await this.host.saveSettings();
           this.host.refreshAllDiagrams();
         });

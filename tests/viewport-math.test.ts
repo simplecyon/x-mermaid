@@ -3,7 +3,9 @@ import test from "node:test";
 import {
   calculateFullscreenFit,
   calculateStageFit,
-  calculateViewportLayout
+  calculateViewportLayout,
+  computeHorizontalWheelPan,
+  computePeleLayoutMinWidth
 } from "../src/plugins/viewport/layout-math.ts";
 
 test("breakout shellWidth caps at maxWidthPx and centers offsetLeft", () => {
@@ -198,4 +200,112 @@ test("calculateFullscreenFit clamps ultra-wide diagrams at 0.15 floor", () => {
   });
 
   assert.equal(result.zoom, 0.15);
+});
+
+test("computeHorizontalWheelPan pans wide diagrams horizontally and clamps to padded bounds", () => {
+  const panRight = computeHorizontalWheelPan({
+    deltaX: 180,
+    deltaY: 0,
+    shiftKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    panX: 20,
+    scaledWidth: 2000,
+    stageWidth: 1000,
+    paddingPx: 20
+  });
+  assert.equal(panRight.handled, true);
+  assert.equal(panRight.nextPanX, -160);
+
+  // Clamped at far-right scroll limit (stageWidth - scaledWidth - edgePad = -1020)
+  const clampRight = computeHorizontalWheelPan({
+    deltaX: 5000,
+    deltaY: 0,
+    shiftKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    panX: -900,
+    scaledWidth: 2000,
+    stageWidth: 1000,
+    paddingPx: 20
+  });
+  assert.equal(clampRight.handled, true);
+  assert.equal(clampRight.nextPanX, -1020);
+
+  // Clamped at left edge padding (+20)
+  const clampLeft = computeHorizontalWheelPan({
+    deltaX: -500,
+    deltaY: 0,
+    shiftKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    panX: -40,
+    scaledWidth: 2000,
+    stageWidth: 1000,
+    paddingPx: 20
+  });
+  assert.equal(clampLeft.handled, true);
+  assert.equal(clampLeft.nextPanX, 20);
+});
+
+test("computeHorizontalWheelPan supports Shift+vertical wheel and deltaMode=1 line scaling", () => {
+  const shiftWheel = computeHorizontalWheelPan({
+    deltaX: 0,
+    deltaY: 3,
+    deltaMode: 1,
+    shiftKey: true,
+    ctrlKey: false,
+    metaKey: false,
+    panX: 0,
+    scaledWidth: 1800,
+    stageWidth: 900,
+    paddingPx: 20
+  });
+  assert.equal(shiftWheel.handled, true);
+  assert.equal(shiftWheel.nextPanX, -84);
+});
+
+test("computeHorizontalWheelPan passes through vertical scroll, compact diagrams, and Ctrl/Cmd zoom", () => {
+  const vertical = computeHorizontalWheelPan({
+    deltaX: 0,
+    deltaY: 120,
+    shiftKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    panX: 20,
+    scaledWidth: 2000,
+    stageWidth: 1000
+  });
+  assert.equal(vertical.handled, false);
+
+  const compact = computeHorizontalWheelPan({
+    deltaX: 80,
+    deltaY: 0,
+    shiftKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    panX: 40,
+    scaledWidth: 600,
+    stageWidth: 1000
+  });
+  assert.equal(compact.handled, false);
+
+  const ctrlZoom = computeHorizontalWheelPan({
+    deltaX: 80,
+    deltaY: 0,
+    shiftKey: false,
+    ctrlKey: true,
+    metaKey: false,
+    panX: 20,
+    scaledWidth: 2000,
+    stageWidth: 1000
+  });
+  assert.equal(ctrlZoom.handled, false);
+});
+
+test("computePeleLayoutMinWidth stays strictly above Pele's 640px responsive flip breakpoint", () => {
+  assert.equal(computePeleLayoutMinWidth(520, 420), 800);
+  assert.ok(computePeleLayoutMinWidth(520, 420) > 640);
+  assert.equal(computePeleLayoutMinWidth(1040, 440), 1040);
+  assert.equal(computePeleLayoutMinWidth(880, 1320.4), 1321);
 });
