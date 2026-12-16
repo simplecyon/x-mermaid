@@ -52,11 +52,45 @@ jobs:
             main.js
             styles.css
 
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          rm -f /tmp/release-notes.md
+          node -e '
+            const fs = require("node:fs");
+            const tag = (process.env.TAG_NAME || "").replace(/^v/, "");
+            if (!fs.existsSync("CHANGELOG.md") || !tag) process.exit(0);
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const headingRe = new RegExp(`^##\\s+(?:\\[v?${escaped}\\]|v?${escaped})(?:\\s|$)`);
+            let collecting = false;
+            const body = [];
+            for (const line of lines) {
+              if (!collecting) {
+                if (headingRe.test(line)) collecting = true;
+                continue;
+              }
+              if (/^##\s+/.test(line)) break;
+              body.push(line);
+            }
+            const trimmed = body.join("\n").trim();
+            if (trimmed) {
+              fs.writeFileSync("/tmp/release-notes.md", trimmed + "\n", "utf8");
+            }
+          '
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG_NAME" main.js manifest.json styles.css \
-            --title "$TAG_NAME" \
-            --generate-notes
+          if [ -s /tmp/release-notes.md ]; then
+            gh release create "$TAG_NAME" main.js manifest.json styles.css \
+              --title "$TAG_NAME" \
+              --notes-file /tmp/release-notes.md
+          else
+            gh release create "$TAG_NAME" main.js manifest.json styles.css \
+              --title "$TAG_NAME" \
+              --generate-notes
+          fi
